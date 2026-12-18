@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>لوحة التحكم — شركة الراضي العقارية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.min.js"></script>
+<link rel="stylesheet" href="./assets/css/project-media.css">
+<script src="./assets/js/project-media.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --primary: #172f70;
+  --primary-hover: #122559;
+  --primary2: #284b9b;
+  --gold: #b68a35;
+  --accent: #19a66a;
+  --danger: #d9485f;
+  --warning: #c58b18;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface2: #f8faff;
+  --text: #172033;
+  --muted: #748097;
+  --border: #e6eaf1;
+  --shadow: 0 12px 35px rgba(24,39,75,.08);
+  --sidebar-w: 270px;
+  --radius: 16px;
+}
+[data-theme="dark"] {
+  --bg: #0d1422;
+  --surface: #121c2d;
+  --surface2: #172235;
+  --text: #edf2fb;
+  --muted: #98a6bd;
+  --border: #27344a;
+  --shadow: 0 15px 40px rgba(0,0,0,.24);
+}
+* { box-sizing: border-box; font-family: inherit; }
+html, body { margin: 0; min-height: 100%; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+.app { min-height: 100vh; display: flex; position: relative; }
+.sidebar {
+  position: fixed;
+  z-index: 30;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: transform .25s ease;
+}
+.brand { height: 75px; padding: 18px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--primary2)); display: grid; place-items: center; color: #fff; box-shadow: 0 6px 16px rgba(23,47,112,.25); }
+.brand strong { font-size: 16px; display: block; }
+.brand small { color: var(--muted); font-size: 11px; }
+
+.nav { padding: 12px; overflow-y: auto; flex: 1; }
+.nav-title { font-size: 11px; color: var(--muted); padding: 10px 10px 4px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.nav button { width: 100%; color: var(--text); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; margin: 2px 0; text-align: right; transition: all .2s; font-size: 13.5px; font-weight: 600; }
+.nav button:hover { background: var(--surface2); }
+.nav button.active { background: rgba(40,75,155,.1); color: var(--primary2); font-weight: 800; }
+.nav button i { width: 18px; height: 18px; stroke-width: 2; }
+.nav button .count-pill { margin-right: auto; background: var(--border); color: var(--muted); font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; }
+.side-bottom { padding: 12px; border-top: 1px solid var(--border); }
+
+.main { margin-right: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; transition: margin-right .25s ease; }
+.topbar { height: 75px; position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px; }
+.menu-mobile { display: none; }
+
+.user { display: flex; align-items: center; gap: 10px; padding-right: 8px; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #dbe5ff, #aebff0); display: grid; place-items: center; color: var(--primary); font-weight: 900; font-size: 14px; }
+
+.content { padding: 24px; max-width: 1600px; margin: 0 auto; width: 100%; }
+.page { display: none; }
+.page.active { display: block; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head h1 { margin: 0 0 4px; font-size: 24px; font-weight: 800; }
+.page-head p { margin: 0; color: var(--muted); font-size: 13px; }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 14px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 13px; transition: all .2s; white-space: nowrap; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.05); }
+.btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-ghost-danger { color: var(--danger); border-color: rgba(217,72,95,.35); }
+
+.grid { display: grid; gap: 16px; }
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); position: relative; }
+.stat .ico { width: 38px; height: 38px; border-radius: 10px; background: rgba(40,75,155,.1); color: var(--primary2); display: grid; place-items: center; margin-bottom: 12px; }
+.stat .num { font-size: 24px; font-weight: 900; }
+.stat .label { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+.cols2 { grid-template-columns: 1.4fr 1fr; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.card-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+
+.activity { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.activity:last-child { border: 0; }
+.activity .aico { width: 32px; height: 32px; min-width: 32px; border-radius: 9px; background: var(--surface2); color: var(--primary2); display: grid; place-items: center; }
+.activity .atext { font-size: 12.5px; }
+.activity .atime { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.filter-bar input[type="text"] { flex: 1; min-width: 180px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 10px; padding: 9px 12px; outline: none; font-size: 13px; }
+.filter-bar select { min-width: 140px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 10px; padding: 9px 12px; outline: none; font-size: 13px; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(40,75,155,.1); color: var(--primary2); white-space: nowrap; }
+.badge.gold { background: rgba(182,138,53,.14); color: var(--gold); }
+.badge.buy { background: rgba(25,166,106,.12); color: var(--accent); }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.table { width: 100%; border-collapse: collapse; min-width: 800px; }
+.table th, .table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; font-size: 13px; }
+.table th { font-size: 11.5px; color: var(--muted); background: var(--surface2); font-weight: 800; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.thumb { width: 48px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--surface2); }
+
+.row-actions { display: flex; gap: 5px; }
+.small-btn { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; display: grid; place-items: center; }
+.small-btn.danger { color: var(--danger); border-color: rgba(217,72,95,.3); }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.full { grid-column: 1/-1; }
+.field label { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.field input, .field textarea, .field select { width: 100%; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 10px; padding: 10px 12px; outline: none; font-size: 13px; }
+.field textarea { resize: vertical; min-height: 110px; }
+
+.media-drop { border: 2px dashed var(--border); border-radius: 12px; padding: 20px; text-align: center; background: var(--surface2); }
+.preview-container { margin-top: 10px; display: none; position: relative; text-align: center; }
+.preview-container img, .preview-container video { max-width: 100%; max-height: 280px; border-radius: 10px; }
+.remove-media { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--danger); color: #fff; display: grid; place-items: center; }
+
+.existing-media-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.media-chip { position: relative; width: 74px; height: 60px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface2); }
+.media-chip img, .media-chip video { width: 100%; height: 100%; object-fit: cover; }
+.media-chip button { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--danger); color: #fff; display: grid; place-items: center; }
+.media-chip button svg, .media-chip button i { width: 12px; height: 12px; }
+
+.progress-box { margin-top: 15px; padding: 14px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--border); display: none; }
+.progress-header { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+
+.toast-wrap { position: fixed; z-index: 100001; left: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+.toast { min-width: 260px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,.15); padding: 12px 14px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.toast.error { border-color: rgba(217,72,95,.4); color: var(--danger); }
+.toast.success { border-color: rgba(25,166,106,.4); color: var(--accent); }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
+.login-card { width: min(400px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: var(--shadow); }
+.login-brand { text-align: center; margin-bottom: 20px; }
+.error { color: var(--danger); background: rgba(217,72,95,.09); padding: 10px; border-radius: 8px; margin-top: 10px; display: none; font-size: 12.5px; font-weight: 700; }
+
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(2px); z-index: 25; }
+
+.empty-state { padding: 46px 20px; text-align: center; color: var(--muted); }
+.empty-state i { width: 42px; height: 42px; margin-bottom: 10px; opacity: .45; }
+.empty-state p { margin: 0; font-size: 13px; font-weight: 700; }
+
+.skeleton-row { height: 46px; border-radius: 10px; margin-bottom: 8px; background: linear-gradient(90deg, var(--surface2) 25%, var(--border) 37%, var(--surface2) 63%); background-size: 400% 100%; animation: sk 1.4s ease infinite; }
+@keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(10,15,30,.55); z-index: 60; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.active { display: flex; }
+.modal-box { width: min(440px, 100%); background: var(--surface); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+.modal-box .modal-ico { width: 44px; height: 44px; border-radius: 12px; background: rgba(217,72,95,.12); color: var(--danger); display: grid; place-items: center; margin-bottom: 12px; }
+.modal-box h3 { margin: 0 0 8px; font-size: 16px; font-weight: 900; }
+.modal-box p { margin: 0 0 20px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ---- Hero Carousel management ---- */
+.carousel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.carousel-card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface2); display: flex; flex-direction: column; }
+.carousel-card .cimg-wrap { position: relative; aspect-ratio: 16/9; background: var(--border); }
+.carousel-card .cimg-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.carousel-card .cimg-wrap .corder { position: absolute; top: 8px; right: 8px; background: rgba(10,15,30,.6); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.carousel-card .cbody { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.carousel-card input[type="text"] { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 7px 9px; font-size: 12.5px; outline: none; }
+.carousel-card .crow { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 999px; transition: .2s; }
+.switch .slider::before { content: ""; position: absolute; width: 16px; height: 16px; right: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+.switch input:checked + .slider { background: var(--accent); }
+.switch input:checked + .slider::before { transform: translateX(-18px); }
+.carousel-card .cactions { display: flex; gap: 6px; }
+.upload-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; padding: 14px; border: 1px dashed var(--border); border-radius: 12px; background: var(--surface2); }
+.upload-row .field { flex: 1; min-width: 180px; }
+
+@media (max-width: 991px) {
+  .sidebar { transform: translateX(100%); box-shadow: -5px 0 25px rgba(0,0,0,0.15); }
+  .sidebar.active { transform: translateX(0); }
+  .main { margin-right: 0 !important; }
+  .menu-mobile { display: inline-flex !important; }
+  .overlay.active { display: block; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  .table { min-width: 0; }
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table-wrap { border: 0; overflow-x: visible; }
+  .table tr { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; padding: 6px 4px; background: var(--surface); }
+  .table td { border: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; text-align: left; font-size: 12.5px; }
+  .table td::before { content: attr(data-label); font-weight: 800; color: var(--muted); font-size: 11px; text-align: right; }
+  .table td:last-child { justify-content: flex-end; }
+  .table td.td-thumb::before { display: none; }
+  .table td.td-thumb { justify-content: center; }
+  .carousel-grid { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 576px) {
+  .stats { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+  .topbar { padding: 0 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .filter-bar input[type="text"], .filter-bar select { min-width: 0; flex: 1 1 100%; }
+  .toast-wrap { left: 12px; right: 12px; bottom: 12px; }
+  .toast { min-width: 0; width: 100%; }
+}
+
+/* =====================================================================
+   V2 — Next-gen admin design layer
+   ===================================================================== */
+:root {
+  --primary: #1b3a8a;
+  --primary-hover: #142d6e;
+  --primary2: #3b63d0;
+  --gold: #c39a45;
+  --accent: #12b981;
+  --danger: #e5484d;
+  --warning: #f59e0b;
+  --violet: #7c5cff;
+  --cyan: #06b6d4;
+  --bg: #eef1f8;
+  --surface: #ffffff;
+  --surface2: #f5f7fd;
+  --glass: color-mix(in srgb, var(--surface) 78%, transparent);
+  --text: #101a33;
+  --muted: #6b7794;
+  --border: #e3e8f3;
+  --ring: color-mix(in srgb, var(--primary2) 35%, transparent);
+  --shadow: 0 1px 2px rgba(16,26,51,.04), 0 12px 32px -12px rgba(16,26,51,.14);
+  --shadow-lg: 0 2px 4px rgba(16,26,51,.05), 0 28px 56px -18px rgba(27,58,138,.28);
+  --radius: 20px;
+  --ease: cubic-bezier(.22,.8,.2,1);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #080d19;
+  --surface: #0f1729;
+  --surface2: #141f36;
+  --glass: color-mix(in srgb, var(--surface) 72%, transparent);
+  --text: #eaf0ff;
+  --muted: #8d9bb8;
+  --border: #1f2c46;
+  --primary2: #6e93ff;
+  --ring: color-mix(in srgb, var(--primary2) 45%, transparent);
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 16px 36px -14px rgba(0,0,0,.6);
+  --shadow-lg: 0 30px 60px -20px rgba(0,0,0,.7);
+  color-scheme: dark;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%, color-mix(in srgb, var(--primary2) 14%, transparent), transparent 60%),
+    radial-gradient(700px 420px at -5% 105%, color-mix(in srgb, var(--violet) 10%, transparent), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--ring); }
+:focus-visible { outline: 2px solid var(--primary2); outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-left: 1px solid var(--border);
+}
+.brand { height: 80px; }
+.logo {
+  background: linear-gradient(135deg, var(--primary2), var(--violet));
+  box-shadow: 0 10px 24px -6px color-mix(in srgb, var(--primary2) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.nav-title { letter-spacing: 1px; font-size: 10.5px; padding: 16px 12px 6px; opacity: .8; }
+.nav button {
+  position: relative; border-radius: 12px; padding: 11px 12px; font-weight: 600;
+  transition: background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
+}
+.nav button i, .nav button svg { opacity: .75; transition: transform .3s var(--ease), opacity .2s; }
+.nav button:hover { background: var(--surface2); transform: translateX(-2px); }
+.nav button:hover svg { opacity: 1; transform: scale(1.1); }
+.nav button.active {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--primary2) 16%, transparent), transparent);
+  color: var(--primary2);
+}
+.nav button.active::before {
+  content: ""; position: absolute; right: -12px; top: 22%; bottom: 22%; width: 4px;
+  border-radius: 4px 0 0 4px; background: linear-gradient(var(--primary2), var(--violet));
+}
+.nav button.active svg { opacity: 1; }
+.nav button .count-pill { background: color-mix(in srgb, var(--primary2) 12%, transparent); color: var(--primary2); }
+.side-bottom { padding: 14px; }
+.side-card {
+  margin-bottom: 12px; padding: 14px; border-radius: 16px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #1b3a8a, #5b3fe0);
+}
+.side-card::after {
+  content: ""; position: absolute; width: 120px; height: 120px; left: -30px; top: -40px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.28), transparent 70%);
+}
+.side-card strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.side-card span { font-size: 11px; opacity: .85; }
+.side-card .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-left: 6px; box-shadow: 0 0 0 0 rgba(74,222,128,.7); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+
+/* ---------- Topbar ---------- */
+.topbar { height: 80px; background: var(--glass); backdrop-filter: blur(20px) saturate(170%); padding: 0 28px; }
+.crumbs { display: flex; flex-direction: column; line-height: 1.25; }
+.crumbs small { color: var(--muted); font-size: 11px; font-weight: 600; }
+.crumbs strong { font-size: 16px; font-weight: 800; }
+.top-actions { margin-right: auto; display: flex; align-items: center; gap: 10px; }
+.date-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.date-chip svg { width: 15px; height: 15px; }
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 12px; display: inline-grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  transition: transform .25s var(--ease), box-shadow .25s, border-color .25s;
+}
+.icon-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--primary2); }
+.icon-btn svg { width: 18px; height: 18px; }
+.user { padding: 4px 6px 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); margin-right: 0 !important; }
+.avatar { background: linear-gradient(135deg, var(--primary2), var(--violet)); color: #fff; box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--primary2) 70%, transparent); }
+
+/* ---------- Page transition ---------- */
+.page.active { animation: pageIn .5s var(--ease) both; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.page-head h1 { font-size: 26px; letter-spacing: -.3px; }
+
+/* ---------- Buttons ---------- */
+.btn { border-radius: 12px; padding: 10px 16px; transition: transform .25s var(--ease), box-shadow .25s, background .2s, border-color .2s; }
+.btn:hover { box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--primary2) 40%, var(--border)); }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary2), var(--primary)); border-color: transparent;
+  box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--primary2) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.btn-primary:hover { background: linear-gradient(135deg, var(--primary2), var(--primary-hover)); }
+.btn-danger { background: linear-gradient(135deg, #f0636a, var(--danger)); border-color: transparent; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden; border-radius: 26px; padding: 30px 32px; margin-bottom: 20px; color: #fff;
+  background:
+    radial-gradient(520px 260px at 12% 0%, rgba(124,92,255,.55), transparent 65%),
+    radial-gradient(480px 260px at 95% 100%, rgba(6,182,212,.4), transparent 65%),
+    linear-gradient(135deg, #12296b, #1b3a8a 55%, #2a4fb5);
+  box-shadow: var(--shadow-lg);
+  display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; opacity: .5; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 32px 32px; mask-image: radial-gradient(ellipse at 20% 40%, #000, transparent 75%);
+}
+.hero > * { position: relative; }
+.hero .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.14); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.2); }
+.hero h1 { margin: 12px 0 6px; font-size: 28px; font-weight: 800; }
+.hero p { margin: 0; opacity: .85; font-size: 13.5px; max-width: 520px; line-height: 1.8; }
+.hero .btn { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.28); color: #fff; backdrop-filter: blur(10px); }
+.hero .btn:hover { background: rgba(255,255,255,.24); }
+.hero .btn-white { background: #fff; color: var(--primary); border-color: #fff; }
+.hero .btn-white:hover { background: #f1f5ff; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Stats ---------- */
+.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stat {
+  --c: var(--primary2);
+  border-radius: var(--radius); padding: 20px; overflow: hidden; isolation: isolate;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s;
+  animation: cardIn .6s var(--ease) both;
+}
+.stat:nth-child(2) { animation-delay: .05s; } .stat:nth-child(3) { animation-delay: .1s; }
+.stat:nth-child(4) { animation-delay: .15s; } .stat:nth-child(5) { animation-delay: .2s; } .stat:nth-child(6) { animation-delay: .25s; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+.stat::before {
+  content: ""; position: absolute; z-index: -1; width: 170px; height: 170px; left: -50px; top: -70px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%);
+  transition: transform .5s var(--ease);
+}
+.stat::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 3px;
+  background: linear-gradient(270deg, var(--c), transparent); opacity: .8;
+}
+.stat:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--c) 45%, var(--border)); }
+.stat:hover::before { transform: scale(1.4); }
+.stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.stat .ico {
+  margin: 0; width: 46px; height: 46px; border-radius: 14px; color: #fff;
+  background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #000));
+  box-shadow: 0 10px 20px -8px var(--c);
+}
+.stat .ico svg { width: 22px; height: 22px; }
+.stat .tag { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.stat .num { font-size: 34px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat .label { font-size: 13px; font-weight: 600; margin-top: 6px; }
+.s-blue { --c: #3b63d0; } .s-violet { --c: #7c5cff; } .s-rose { --c: #f0476e; }
+.s-cyan { --c: #06b6d4; } .s-green { --c: #12b981; } .s-amber { --c: #f59e0b; }
+
+/* ---------- Cards ---------- */
+.card {
+  border-radius: var(--radius); padding: 22px; position: relative;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 100%, transparent), color-mix(in srgb, var(--surface2) 40%, var(--surface)));
+  transition: box-shadow .3s var(--ease), border-color .3s;
+}
+.card-head { margin-bottom: 18px; }
+.card-head h3 { font-size: 16px; display: flex; align-items: center; gap: 10px; }
+.card-head h3::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: linear-gradient(var(--primary2), var(--violet)); }
+.chart-box { position: relative; height: 260px; }
+.chart-box.small { height: 220px; }
+.cols3 { grid-template-columns: 1.6fr 1fr; margin-bottom: 0; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 6px; }
+
+/* ---------- Timeline / activity ---------- */
+.activity { position: relative; padding: 12px 8px; border-radius: 14px; border-bottom: 0; transition: background .2s; }
+.activity:hover { background: var(--surface2); }
+.activity .aico { width: 38px; height: 38px; min-width: 38px; border-radius: 12px; background: color-mix(in srgb, var(--primary2) 12%, transparent); color: var(--primary2); }
+.activity .atext { font-size: 13px; line-height: 1.7; }
+
+/* ---------- Filters ---------- */
+.filter-bar { padding: 8px; border-radius: 16px; background: var(--surface2); border: 1px solid var(--border); align-items: center; }
+.filter-bar input[type="text"], .filter-bar select { background: var(--surface); border-radius: 12px; padding: 11px 14px; transition: border-color .2s, box-shadow .2s; }
+.filter-bar input[type="text"]:focus, .filter-bar select:focus, .field input:focus, .field textarea:focus, .field select:focus, .carousel-card input:focus {
+  border-color: var(--primary2); box-shadow: 0 0 0 4px var(--ring);
+}
+.view-toggle { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); gap: 2px; }
+.view-toggle button { width: 36px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); transition: all .2s; }
+.view-toggle button svg { width: 17px; height: 17px; }
+.view-toggle button.on { background: linear-gradient(135deg, var(--primary2), var(--primary)); color: #fff; box-shadow: 0 6px 14px -6px var(--primary2); }
+.result-count { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 4px 12px; }
+
+/* ---------- Badges / small buttons ---------- */
+.badge { padding: 4px 10px; font-weight: 700; }
+.badge.gold { background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold); }
+.badge.buy { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.badge.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.small-btn { width: 36px; height: 36px; border-radius: 11px; transition: all .25s var(--ease); background: var(--surface); }
+.small-btn:hover { transform: translateY(-2px); background: var(--primary2); color: #fff; border-color: var(--primary2); box-shadow: 0 8px 16px -6px var(--primary2); }
+.small-btn.danger:hover { background: var(--danger); border-color: var(--danger); box-shadow: 0 8px 16px -6px var(--danger); color: #fff; }
+.small-btn:disabled { opacity: .4; pointer-events: none; }
+.small-btn svg { width: 16px; height: 16px; }
+
+/* ---------- Property cards ---------- */
+.prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.prop-card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .3s;
+  animation: cardIn .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms);
+}
+.prop-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--primary2) 40%, var(--border)); }
+.pc-media { position: relative; aspect-ratio: 16/11; overflow: hidden; background: linear-gradient(135deg, var(--surface2), var(--border)); }
+.pc-media img, .pc-media video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.prop-card:hover .pc-media img, .prop-card:hover .pc-media video { transform: scale(1.08); }
+.pc-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,13,25,.65), transparent 55%); pointer-events: none; }
+.pc-ph { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); opacity: .5; }
+.pc-ph svg { width: 44px; height: 44px; }
+.pc-badges { position: absolute; z-index: 2; top: 12px; right: 12px; left: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.pc-badges .badge { backdrop-filter: blur(10px); background: rgba(255,255,255,.88); color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.pc-badges .badge.buy { background: rgba(18,185,129,.92); color: #fff; }
+.pc-badges .badge.gold { background: rgba(195,154,69,.95); color: #fff; }
+.pc-badges .media-count { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(8,13,25,.55); color: #fff; backdrop-filter: blur(10px); }
+.pc-badges .media-count svg { width: 12px; height: 12px; }
+.pc-price { position: absolute; z-index: 2; right: 14px; bottom: 12px; color: #fff; font-weight: 800; font-size: 19px; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+.pc-price small { font-size: 12px; font-weight: 700; opacity: .9; margin-right: 4px; }
+.pc-body { padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.pc-body h4 { margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pc-loc { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.pc-loc svg { width: 14px; height: 14px; color: var(--primary2); flex-shrink: 0; }
+.pc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; }
+.pc-metrics div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px; border-radius: 12px; background: var(--surface2); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pc-metrics div span { display: inline-flex; align-items: center; gap: 5px; }
+.pc-metrics div small { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+.pc-metrics svg { width: 14px; height: 14px; }
+.pc-metrics .m-like svg { color: #f0476e; } .pc-metrics .m-com svg { color: var(--primary2); } .pc-metrics .m-view svg { color: var(--cyan); }
+.pc-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px 16px; border-top: 1px dashed var(--border); }
+.pc-foot time { font-size: 11.5px; color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.pc-foot time svg { width: 13px; height: 13px; }
+
+/* ---------- Generic mini cards (comments / users / media / activity) ---------- */
+.mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.mini-card {
+  position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .3s;
+  animation: cardIn .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms);
+}
+.mini-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--primary2) 35%, var(--border)); }
+.mc-head { display: flex; align-items: center; gap: 12px; }
+.mc-av { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-weight: 800; font-size: 17px; color: #fff; flex-shrink: 0;
+  background: linear-gradient(135deg, hsl(var(--h, 220) 75% 55%), hsl(calc(var(--h, 220) + 40) 75% 45%)); box-shadow: 0 8px 16px -6px hsl(var(--h, 220) 75% 50%); }
+.mc-head strong { display: block; font-size: 14.5px; }
+.mc-head small { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.mc-head .badge { margin-right: auto; }
+.mc-quote { position: relative; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--surface2); font-size: 13.5px; line-height: 1.9; border-right: 3px solid var(--primary2); }
+.mc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.mc-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 70%; font-size: 11.5px; font-weight: 700; color: var(--primary2); padding: 5px 10px; border-radius: 10px; background: color-mix(in srgb, var(--primary2) 10%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-chip svg { width: 13px; height: 13px; flex-shrink: 0; }
+.mc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mc-stats div { padding: 12px; border-radius: 14px; background: var(--surface2); text-align: center; }
+.mc-stats b { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mc-stats span { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.media-tile { position: relative; border-radius: 18px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+  transition: transform .35s var(--ease), box-shadow .35s; animation: cardIn .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 25ms); }
+.media-tile:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.media-tile .mt-img { aspect-ratio: 4/3; overflow: hidden; background: var(--surface2); position: relative; }
+.media-tile .mt-img img, .media-tile .mt-img video { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.media-tile:hover .mt-img img, .media-tile:hover .mt-img video { transform: scale(1.08); }
+.media-tile .mt-kind { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.media-tile .mt-del { position: absolute; top: 10px; left: 10px; z-index: 2; opacity: 0; transform: translateY(-6px); transition: all .3s var(--ease); }
+.media-tile:hover .mt-del, .media-tile:focus-within .mt-del { opacity: 1; transform: none; }
+@media (hover: none) { .media-tile .mt-del { opacity: 1; transform: none; } }
+.media-tile .mt-info { padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.media-tile .mt-info a { font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.media-tile .mt-info a:hover { color: var(--primary2); }
+.media-tile .mt-info small { color: var(--muted); font-size: 11px; font-weight: 600; }
+
+.timeline { position: relative; display: flex; flex-direction: column; gap: 6px; padding-right: 6px; }
+.timeline::before { content: ""; position: absolute; right: 25px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--border), transparent); }
+.tl-item { position: relative; display: flex; gap: 16px; padding: 12px; border-radius: 16px; transition: background .2s; animation: cardIn .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
+.tl-item:hover { background: var(--surface2); }
+.tl-dot { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; z-index: 1; border: 3px solid var(--surface); background: color-mix(in srgb, var(--c, var(--primary2)) 16%, var(--surface)); color: var(--c, var(--primary2)); }
+.tl-dot svg { width: 17px; height: 17px; }
+.tl-item.del { --c: var(--danger); } .tl-item.add { --c: var(--accent); } .tl-item.edit { --c: var(--warning); }
+.tl-body { flex: 1; min-width: 0; }
+.tl-body strong { font-size: 13.5px; }
+.tl-body p { margin: 3px 0 6px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.tl-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; font-weight: 700; color: var(--muted); }
+.tl-meta span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--surface2); }
+.tl-meta svg { width: 11px; height: 11px; }
+
+/* ---------- Table (kept as optional view) ---------- */
+.table-wrap { border-radius: 16px; }
+.table th { padding: 14px; }
+.table tbody tr { transition: background .2s; }
+.table tbody tr:hover { background: var(--surface2); }
+.thumb { width: 56px; height: 44px; border-radius: 10px; }
+
+/* ---------- Forms ---------- */
+.field input, .field textarea, .field select { border-radius: 12px; padding: 12px 14px; transition: border-color .2s, box-shadow .2s, background .2s; }
+.field label { font-size: 12px; }
+.media-drop { border-radius: 18px; padding: 26px; border-width: 2px; transition: border-color .25s, background .25s, transform .25s; }
+.media-drop:hover { border-color: var(--primary2); background: color-mix(in srgb, var(--primary2) 6%, var(--surface2)); }
+.progress-box { border-radius: 14px; }
+.upload-row { border-radius: 16px; }
+
+/* ---------- Carousel cards ---------- */
+.carousel-card { border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); transition: transform .35s var(--ease), box-shadow .35s; }
+.carousel-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+.carousel-card .cimg-wrap img { transition: transform .6s var(--ease); }
+.carousel-card:hover .cimg-wrap img { transform: scale(1.06); }
+.carousel-card .cimg-wrap .corder { backdrop-filter: blur(8px); }
+
+/* ---------- Toasts / modal ---------- */
+.toast { border-radius: 14px; backdrop-filter: blur(16px); background: var(--glass); animation: toastIn .45s var(--ease) both; border-right-width: 4px; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(-24px) scale(.96); } to { opacity: 1; transform: none; } }
+.modal-overlay { backdrop-filter: blur(6px); }
+.modal-overlay.active .modal-box { animation: pop .4s var(--ease) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(20px) scale(.94); } to { opacity: 1; transform: none; } }
+.modal-box { border-radius: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+
+/* ---------- Login ---------- */
+.login { position: relative; overflow: hidden;
+  background:
+    radial-gradient(600px 400px at 80% 10%, rgba(124,92,255,.35), transparent 65%),
+    radial-gradient(600px 420px at 10% 90%, rgba(6,182,212,.25), transparent 65%),
+    linear-gradient(135deg, #0b1533, #14276a); }
+.login::before { content: ""; position: absolute; inset: 0; opacity: .5;
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 36px 36px; mask-image: radial-gradient(circle at center, #000, transparent 75%); }
+.login-card { position: relative; border-radius: 28px; padding: 34px 30px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,.25); box-shadow: 0 40px 80px -20px rgba(0,0,0,.55); animation: pop .7s var(--ease) both; }
+.login-brand .logo { width: 56px; height: 56px; border-radius: 18px; }
+.login-brand h2 { margin: 6px 0 2px; font-size: 21px; }
+.empty-state { padding: 60px 20px; }
+.empty-state i, .empty-state svg { width: 52px; height: 52px; margin-bottom: 12px; opacity: .35; }
+
+@media (max-width: 1280px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols3 { grid-template-columns: 1fr; } }
+@media (max-width: 991px) { .date-chip { display: none; } .hero { padding: 24px 22px; } .hero h1 { font-size: 22px; } }
+@media (max-width: 700px) {
+  .mini-grid, .prop-grid { grid-template-columns: 1fr; }
+  .media-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat .num { font-size: 28px; }
+}
+@media (max-width: 576px) { .stats { grid-template-columns: 1fr 1fr; gap: 10px; } .stat { padding: 14px; } .stat .tag { display: none; } .crumbs small { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo" style="margin: 0 auto 10px"><i data-lucide="building-2"></i></div>
+      <h2>شركة الراضي العقارية</h2>
+      <p style="font-size:12px;color:var(--muted)">منصة إدارة المحتوى والعقارات</p>
+    </div>
+    <div class="field" style="margin-bottom:10px"><label>البريد الإلكتروني</label><input id="adminEmail" type="email" placeholder="admin@example.com"></div>
+    <div class="field" style="margin-bottom:10px"><label>كلمة المرور</label><input id="adminPassword" type="password" placeholder="••••••••"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:6px" id="btnLogin" onclick="adminLogin()"><i data-lucide="log-in"></i> تسجيل الدخول</button>
+    <div id="authError" class="error"></div>
+  </div>
+</div>
+
+<div id="app" class="app" style="display:none">
+  <div id="overlay" class="overlay" onclick="toggleSidebar()"></div>
+
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="logo"><i data-lucide="building-2"></i></div>
+      <div><strong>شركة الراضي</strong><small>لوحة التحكم</small></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-title">الرئيسية</div>
+      <button class="active" data-page="dashboard"><i data-lucide="layout-dashboard"></i> لوحة التحكم</button>
+
+      <div class="nav-title">إدارة المحتوى</div>
+      <button data-page="posts"><i data-lucide="building"></i> إدارة العقارات <span class="count-pill" id="navPostsCount">0</span></button>
+      <button data-page="post-form"><i data-lucide="square-pen"></i> إضافة عقار جديد</button>
+      <button data-page="media"><i data-lucide="images"></i> إدارة الوسائط</button>
+      <button data-page="carousel"><i data-lucide="gallery-horizontal"></i> شريط الصور المتحرك</button>
+      <button data-page="projects"><i data-lucide="blocks"></i> إدارة المشاريع</button>
+      <button data-page="company"><i data-lucide="briefcase-business"></i> معلومات الشركة</button>
+
+      <div class="nav-title">التفاعل</div>
+      <button data-page="comments"><i data-lucide="message-square"></i> إدارة التعليقات <span class="count-pill" id="navCommentsCount">0</span></button>
+      <button data-page="users"><i data-lucide="users"></i> إدارة المستخدمين <span class="count-pill" id="navUsersCount">0</span></button>
+
+      <div class="nav-title">النظام</div>
+      <button data-page="activity"><i data-lucide="history"></i> سجل العمليات</button>
+    </nav>
+    <div class="side-bottom"><div class="side-card"><strong><span class="pulse"></span>النظام متصل</strong><span>قاعدة البيانات تعمل بشكل طبيعي</span></div><button class="btn btn-danger" style="width:100%" onclick="adminLogout()"><i data-lucide="log-out"></i> تسجيل الخروج</button></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-mobile" onclick="toggleSidebar()" aria-label="القائمة">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="crumbs"><small>لوحة التحكم</small><strong id="topTitle">نظرة عامة</strong></div>
+      <div class="top-actions">
+        <span class="date-chip"><i data-lucide="calendar-days"></i><span id="todayChip"></span></span>
+        <button class="icon-btn" onclick="toggleTheme()" aria-label="تبديل الوضع" title="الوضع الفاتح / الداكن"><i data-lucide="moon" id="themeIcon"></i></button>
+        <div class="user">
+          <div class="avatar" id="avatar">م</div>
+          <span><strong id="userInfo">المشرف</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+
+      <!-- ========== MANAGED PROJECTS ========== -->
+      <div id="page-projects" class="page">
+        <div class="page-head"><div><h2>إدارة المشاريع</h2><p>عدّل المشاريع التي تظهر في قسم المشاريع بالموقع العام.</p></div><button class="btn primary" onclick="resetManagedProjectForm()"><i data-lucide="plus"></i> مشروع جديد</button></div>
+        <div class="card" style="margin-bottom:16px"><div class="form-grid">
+          <div class="field"><label>البحث في المشاريع</label><input id="managedProjectSearch" type="text" placeholder="اكتب اسم المشروع أو الموقع" oninput="renderManagedProjects()"></div>
+          <div class="field"><label>الحالة</label><select id="managedProjectStatusFilter" onchange="renderManagedProjects()"><option value="">كل الحالات</option><option>قيد الإنشاء</option><option>تم البيع بالكامل</option><option>متاح</option></select></div>
+        </div></div>
+        <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>المشروع</th><th>الموقع</th><th>الحالة</th><th>الظهور</th><th>إجراءات</th></tr></thead><tbody id="managedProjectsTable"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div></div>
+        <div class="card" style="margin-top:16px"><div class="card-head"><h3 id="managedProjectFormTitle">إضافة مشروع</h3></div><form id="managedProjectForm" class="form-grid" onsubmit="saveManagedProject(event)">
+          <input type="hidden" id="managedProjectId">
+          <div class="field"><label>اسم المشروع *</label><input id="mpTitle" required maxlength="160"></div>
+          <div class="field"><label>المدينة</label><input id="mpCity" maxlength="80"></div>
+          <div class="field full"><label>الموقع التفصيلي</label><input id="mpLocation" maxlength="220"></div>
+          <div class="field"><label>الحالة</label><input id="mpStatus" maxlength="80" placeholder="قيد الإنشاء"></div>
+          <div class="field"><label>نوع المشروع</label><input id="mpType" maxlength="120"></div>
+          <div class="field"><label>مساحة الأرض</label><input id="mpLandArea" maxlength="100"></div>
+          <div class="field"><label>مساحات الشقق</label><input id="mpApartmentAreas" maxlength="180"></div>
+          <div class="field full"><label>الاتجاهات والواجهات</label><input id="mpDirections" maxlength="240"></div>
+          <div class="field"><label>عدد الطوابق</label><input id="mpFloors" type="number" min="0" max="100" value="0"></div>
+          <div class="field"><label>مدة التسليم</label><input id="mpDelivery" maxlength="100"></div>
+          <div class="field full"><label>السعر</label><input id="mpPrice" maxlength="240"></div>
+          <div class="field full"><label>خطة الدفع</label><textarea id="mpPayment" maxlength="600"></textarea></div>
+          <div class="field full"><label>المزايا (ميزة في كل سطر)</label><textarea id="mpFeatures" maxlength="1800"></textarea></div>
+          <div class="field full"><label>المعلومات القانونية</label><textarea id="mpLegal" maxlength="600"></textarea></div>
+          <div class="field full"><label>فريق المشروع</label><input id="mpTeam" maxlength="300"></div>
+          <div class="field full"><label>موقع الشركة المرتبط بالمشروع</label><input id="mpCompanyLocation" maxlength="240"></div>
+          <div class="field full" id="mpMediaMount"></div>
+          <div class="field"><label>ترتيب الظهور</label><input id="mpSortOrder" type="number" min="0" max="999" value="0"></div>
+          <label class="check-row"><input id="mpAvailable" type="checkbox" checked> إظهار المشروع في الموقع العام</label>
+          <div class="form-actions full"><button class="btn primary" type="submit">حفظ المشروع</button><button class="btn" type="button" onclick="resetManagedProjectForm()">تفريغ النموذج</button></div>
+        </form></div>
+      </div>
+
+      <!-- ========== COMPANY SETTINGS ========== -->
+      <div id="page-company" class="page">
+        <div class="page-head"><div><h2>معلومات الشركة</h2><p>هذه البيانات تُستخدم لتحديث الموقع العام دون تعديل الملفات يدوياً.</p></div></div>
+        <div class="card"><form id="companySettingsForm" class="form-grid" onsubmit="saveCompanySettings(event)">
+          <div class="field"><label>اسم الشركة</label><input id="csCompanyName" maxlength="160"></div>
+          <div class="field"><label>المؤسس</label><input id="csFounder" maxlength="120"></div>
+          <div class="field"><label>صفة المؤسس</label><input id="csFounderRole" maxlength="120"></div>
+          <div class="field"><label>سنة التأسيس</label><input id="csEstablishedYear" maxlength="20"></div>
+          <div class="field"><label>تاريخ الانطلاق</label><input id="csLaunchDate" maxlength="80"></div>
+          <div class="field"><label>البريد الإلكتروني</label><input id="csEmail" type="email" maxlength="180"></div>
+          <div class="field"><label>هاتف المبيعات</label><input id="csSales" maxlength="40"></div>
+          <div class="field"><label>واتساب الشركة</label><input id="csWhatsapp" maxlength="40"></div>
+          <div class="field"><label>هواتف التسويق (رقم في كل سطر)</label><textarea id="csMarketing" maxlength="200"></textarea></div>
+          <div class="field"><label>مناطق العمل</label><input id="csRegions" maxlength="240"></div>
+          <div class="field full"><label>العنوان الرسمي</label><input id="csAddress" maxlength="240"></div>
+          <div class="field full"><label>نبذة الشركة</label><textarea id="csAbout" maxlength="1800"></textarea></div>
+          <div class="field full"><label>الخدمات (خدمة في كل سطر)</label><textarea id="csServices" maxlength="1200"></textarea></div>
+          <div class="field full"><label>خطة التقسيط</label><textarea id="csInstallment" maxlength="1800"></textarea></div>
+          <div class="field"><label>فيسبوك</label><input id="csFacebook" type="url" maxlength="500"></div>
+          <div class="field"><label>إنستغرام</label><input id="csInstagram" type="url" maxlength="500"></div>
+          <div class="field"><label>يوتيوب</label><input id="csYoutube" type="url" maxlength="500"></div>
+          <div class="field"><label>رابط الموقع على الخريطة</label><input id="csMap" type="url" maxlength="500"></div>
+          <div class="form-actions full"><button class="btn primary" type="submit">حفظ معلومات الشركة</button></div>
+        </form></div>
+      </div>
+
+      <!-- ========== DASHBOARD ========== -->
+      <div id="page-dashboard" class="page active">
+        <div class="hero">
+          <div>
+            <span class="eyebrow"><i data-lucide="sparkles" style="width:14px;height:14px"></i><span id="heroDate">اليوم</span></span>
+            <h1 id="heroGreet">مرحباً بك</h1>
+            <p>نظرة شاملة ومحدّثة لحظياً على عقاراتك وتفاعل الزوار ونشاط فريق الإدارة.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-white" onclick="resetPostForm(); navigate('post-form')"><i data-lucide="plus"></i> إضافة عقار</button>
+            <button class="btn" onclick="loadDashboard()"><i data-lucide="refresh-cw"></i> تحديث البيانات</button>
+          </div>
+        </div>
+
+        <div class="grid stats">
+          <div class="stat s-blue"><div class="stat-top"><div class="ico"><i data-lucide="building"></i></div><span class="tag">العقارات</span></div><div class="num" id="sTotalPosts">0</div><div class="label">إجمالي العقارات</div></div>
+          <div class="stat s-green"><div class="stat-top"><div class="ico"><i data-lucide="sparkles"></i></div><span class="tag">7 أيام</span></div><div class="num" id="sNewPosts">0</div><div class="label">عقارات منشورة هذا الأسبوع</div></div>
+          <div class="stat s-cyan"><div class="stat-top"><div class="ico"><i data-lucide="eye"></i></div><span class="tag">الزيارات</span></div><div class="num" id="sTotalViews">0</div><div class="label">إجمالي المشاهدات</div></div>
+          <div class="stat s-rose"><div class="stat-top"><div class="ico"><i data-lucide="heart"></i></div><span class="tag">التفاعل</span></div><div class="num" id="sTotalLikes">0</div><div class="label">إجمالي الإعجابات</div></div>
+          <div class="stat s-violet"><div class="stat-top"><div class="ico"><i data-lucide="message-square"></i></div><span class="tag">التعليقات</span></div><div class="num" id="sTotalComments">0</div><div class="label">إجمالي التعليقات</div></div>
+          <div class="stat s-amber"><div class="stat-top"><div class="ico"><i data-lucide="users"></i></div><span class="tag">الأعضاء</span></div><div class="num" id="sTotalUsers">0</div><div class="label">المستخدمون المسجّلون</div></div>
+        </div>
+
+        <div class="grid cols2 cols3" style="margin-bottom:16px">
+          <div class="card" style="margin:0">
+            <div class="card-head"><h3>العقارات المضافة خلال 6 أشهر</h3></div>
+            <div class="chart-box"><canvas id="chartMonthly"></canvas></div>
+          </div>
+          <div class="card" style="margin:0">
+            <div class="card-head"><h3>توزيع العقارات حسب الغرض</h3></div>
+            <div class="chart-box small"><canvas id="chartPurpose"></canvas></div>
+            <div class="legend" id="purposeLegend"></div>
+          </div>
+        </div>
+
+        <div class="grid cols2">
+          <div class="card">
+            <div class="card-head"><h3>أحدث العقارات المُضافة</h3><button class="btn" onclick="navigate('posts')">عرض الكل</button></div>
+            <div id="latestPosts"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>آخر النشاطات الإدارية</h3><button class="btn" onclick="navigate('activity')">عرض الكل</button></div>
+            <div id="latestActivity"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== PROPERTIES LIST ========== -->
+      <div id="page-posts" class="page">
+        <div class="page-head">
+          <div><h1>إدارة العقارات</h1><p>جميع العقارات المنشورة فعلياً في قاعدة البيانات</p></div>
+          <button class="btn btn-primary" onclick="resetPostForm(); navigate('post-form')"><i data-lucide="plus"></i> عقار جديد</button>
+        </div>
+        <div class="card">
+          <div class="filter-bar">
+            <input type="text" id="postsSearch" placeholder="ابحث بالعنوان، المدينة، النوع..." oninput="renderProperties()">
+            <select id="postsPurposeFilter" onchange="renderProperties()">
+              <option value="all">كل الأغراض</option>
+              <option value="بيع">للبيع</option>
+              <option value="إيجار">للإيجار</option>
+            </select>
+            <select id="postsSort" onchange="renderProperties()">
+              <option value="newest">الأحدث أولاً</option>
+              <option value="oldest">الأقدم أولاً</option>
+            </select>
+            <div class="view-toggle" role="group" aria-label="طريقة العرض">
+              <button id="vtCards" class="on" title="بطاقات" onclick="setPropsView('cards')"><i data-lucide="layout-grid"></i></button>
+              <button id="vtTable" title="جدول" onclick="setPropsView('table')"><i data-lucide="list"></i></button>
+            </div>
+          </div>
+          <div id="postsList"></div>
+        </div>
+      </div>
+
+      <!-- ========== PROPERTY FORM ========== -->
+      <div id="page-post-form" class="page">
+        <div class="page-head">
+          <div><h1 id="composerHeading">إضافة عقار جديد</h1></div>
+          <button class="btn" onclick="navigate('posts')"><i data-lucide="arrow-right"></i> العودة للعقارات</button>
+        </div>
+
+        <div class="grid cols2">
+          <div class="card">
+            <input id="editingPostId" type="hidden">
+            <div class="form-grid">
+              <div class="field full"><label>عنوان العقار (title)</label><input id="propTitle" placeholder="مثال: شقة فخمة للبيع"></div>
+              <div class="field full"><label>الوصف (description)</label><textarea id="propDescription" rows="4" placeholder="اكتب تفاصيل العقار..."></textarea></div>
+              <div class="field"><label>الغرض (purpose)</label><input id="propPurpose" placeholder="مثال: للبيع / للإيجار" list="purposeOptions"><datalist id="purposeOptions"><option value="بيع"><option value="إيجار"></datalist></div>
+              <div class="field"><label>نوع العقار (property_type)</label><input id="propType" placeholder="مثال: شقة / فيلا / أرض"></div>
+              <div class="field"><label>السعر (price)</label><input id="propPrice" type="number" placeholder="0"></div>
+              <div class="field"><label>العملة (currency)</label><input id="propCurrency" placeholder="مثال: USD / SYP"></div>
+              <div class="field"><label>المدينة (city)</label><input id="propCity" placeholder="دمشق"></div>
+              <div class="field"><label>الموقع التفصيلي (location)</label><input id="propLocation" placeholder="المزة"></div>
+            </div>
+
+            <div id="existingMediaWrap" style="display:none;margin-top:14px">
+              <label style="font-size:11.5px;font-weight:800;color:var(--muted)">الوسائط الحالية المرتبطة بالعقار</label>
+              <div id="existingMediaList" class="existing-media-list"></div>
+            </div>
+
+            <div class="media-drop" style="margin-top:14px">
+              <i data-lucide="cloud-upload" style="width:28px;height:28px;color:var(--primary2)"></i>
+              <div style="font-weight:800;margin:6px 0 2px">إرفاق صورة أو فيديو جديد للعقار</div>
+              <button class="btn btn-primary" onclick="document.getElementById('mediaFile').click()"><i data-lucide="paperclip"></i> رفع ملف</button>
+              <input id="mediaFile" type="file" accept="image/*,video/*" multiple hidden onchange="handleFileSelect(event)">
+              <div id="previewBox" class="preview-container">
+                <button class="remove-media" onclick="clearMedia()"><i data-lucide="x"></i></button>
+                <div id="previewContent"></div>
+              </div>
+            </div>
+
+            <div id="progressBox" class="progress-box">
+              <div class="progress-header"><span id="progressStepText">جاري حفظ العقار...</span></div>
+            </div>
+
+            <div class="actions" style="margin-top:16px">
+              <button class="btn btn-primary" id="btnPublishNow" onclick="executePublishingPipeline()"><i data-lucide="send"></i> حفظ ونشر العقار</button>
+              <button class="btn" onclick="resetPostForm()"><i data-lucide="rotate-ccw"></i> تفريغ النموذج</button>
+            </div>
+            <div id="postError" class="error"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>معاينة العقار</h3></div>
+            <div id="postPreviewBox" style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2)">
+              معاينة العقار ستظهر هنا...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== COMMENTS ========== -->
+      <div id="page-comments" class="page">
+        <div class="page-head">
+          <div><h1>إدارة التعليقات</h1><p>جميع التعليقات الحقيقية من قاعدة البيانات</p></div>
+        </div>
+        <div class="card">
+          <div class="filter-bar">
+            <input type="text" id="commentsSearch" placeholder="ابحث في نص التعليق أو اسم المستخدم..." oninput="renderComments()">
+            <select id="commentsPropertyFilter" onchange="renderComments()"><option value="all">كل العقارات</option></select>
+            <select id="commentsSort" onchange="renderComments()">
+              <option value="newest">الأحدث أولاً</option>
+              <option value="oldest">الأقدم أولاً</option>
+            </select>
+          </div>
+          <div id="commentsListWrap"></div>
+        </div>
+      </div>
+
+      <!-- ========== USERS ========== -->
+      <div id="page-users" class="page">
+        <div class="page-head">
+          <div><h1>إدارة المستخدمين</h1><p>المستخدمون المسجّلون في الموقع (البريد الإلكتروني غير متاح عبر الواجهة لأسباب أمنية)</p></div>
+        </div>
+        <div class="card">
+          <div class="filter-bar">
+            <input type="text" id="usersSearch" placeholder="ابحث باسم المستخدم..." oninput="renderUsers()">
+            <select id="usersSort" onchange="renderUsers()">
+              <option value="newest">الأحدث تسجيلاً</option>
+              <option value="oldest">الأقدم تسجيلاً</option>
+              <option value="most_active">الأكثر نشاطاً</option>
+            </select>
+          </div>
+          <div id="usersListWrap"></div>
+        </div>
+      </div>
+
+      <!-- ========== MEDIA ========== -->
+      <div id="page-media" class="page">
+        <div class="page-head">
+          <div><h1>إدارة الوسائط</h1><p>جميع الصور والفيديوهات المرتبطة بالعقارات</p></div>
+        </div>
+        <div class="card">
+          <div class="filter-bar">
+            <input type="text" id="mediaSearch" placeholder="ابحث باسم العقار المرتبط..." oninput="renderMedia()">
+            <select id="mediaTypeFilter" onchange="renderMedia()">
+              <option value="all">كل الأنواع</option>
+              <option value="image">صور</option>
+              <option value="video">فيديوهات</option>
+            </select>
+          </div>
+          <div id="mediaListWrap"></div>
+        </div>
+      </div>
+
+      <!-- ========== HERO CAROUSEL ========== -->
+      <div id="page-carousel" class="page">
+        <div class="page-head">
+          <div><h1>شريط الصور المتحرك</h1><p>الصور التي تظهر في الشريط المتحرك بالصفحة الرئيسية للموقع</p></div>
+        </div>
+        <div class="card">
+          <div class="upload-row">
+            <div class="field"><label>وصف الصورة (اختياري)</label><input id="carouselCaptionInput" type="text" placeholder="مثال: من معرض شركة الراضي"></div>
+            <button class="btn btn-primary" onclick="document.getElementById('carouselFileInput').click()"><i data-lucide="cloud-upload"></i> رفع صورة جديدة</button>
+            <input id="carouselFileInput" type="file" accept="image/*" hidden onchange="addCarouselImage(event)">
+          </div>
+          <div id="carouselListWrap"></div>
+        </div>
+      </div>
+
+      <!-- ========== ACTIVITY LOG ========== -->
+      <div id="page-activity" class="page">
+        <div class="page-head">
+          <div><h1>سجل العمليات الإدارية</h1><p>سجل حقيقي لكل عملية إنشاء أو تعديل أو حذف تمت من لوحة التحكم</p></div>
+        </div>
+        <div class="card">
+          <div id="activityListWrap"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<!-- Confirm Modal -->
+<div id="confirmModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-ico"><i data-lucide="triangle-alert"></i></div>
+    <h3 id="confirmTitle">تأكيد العملية</h3>
+    <p id="confirmMessage">هل أنت متأكد؟</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeConfirm()">إلغاء</button>
+      <button class="btn btn-danger" id="confirmActionBtn">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+/* ============================== الإعداد الأساسي ============================== */
+const SUPABASE_URL = "https://ipjhnynottehhzukbhje.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CVGI2bG9MOHc9oaOJ2GmLw_rm9T37li";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const BUCKET_NAME = "property-media";
+
+let selectedFiles = [];
+let propertiesList = [];
+let commentsList = [];
+let usersList = [];
+let activityListCache = [];
+let currentAdmin = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
+function icon(name) { return `<i data-lucide="${name}"></i>`; }
+function refreshIcons() { if (window.lucide) lucide.createIcons(); }
+
+function toggleSidebar() {
+  $("sidebar").classList.toggle("active");
+  if ($("overlay")) $("overlay").classList.toggle("active");
+}
+
+function toast(msg, type = "success") {
+  const d = document.createElement("div");
+  d.className = "toast " + type;
+  d.innerHTML = `<span>${esc(msg)}</span>`;
+  $("toastWrap").appendChild(d);
+  setTimeout(() => d.remove(), 4000);
+}
+
+function showErr(id, msg) {
+  const e = $(id); if (!e) return;
+  e.textContent = msg;
+  e.style.display = msg ? "block" : "none";
+}
+
+function getRelativeTime(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+  if (diffSec < 60) return "الآن";
+  if (diffSec < 3600) return `منذ ${Math.floor(diffSec / 60)} دقيقة`;
+  if (diffSec < 86400) return `منذ ${Math.floor(diffSec / 3600)} ساعة`;
+  if (diffSec < 2592000) return `منذ ${Math.floor(diffSec / 86400)} يوم`;
+  return d.toLocaleDateString("ar-SY");
+}
+
+
+/* ============================== V2: الثيم، العناوين، الرسوم، الأرقام ============================== */
+const PAGE_TITLES = { dashboard: "نظرة عامة", posts: "إدارة العقارات", "post-form": "عقار جديد / تعديل", media: "إدارة الوسائط", carousel: "شريط الصور المتحرك", projects: "إدارة المشاريع", company: "معلومات الشركة", comments: "إدارة التعليقات", users: "إدارة المستخدمين", activity: "سجل العمليات" };
+function updateTopTitle(page) { const t = $("topTitle"); if (t) t.textContent = PAGE_TITLES[page] || "لوحة التحكم"; }
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const ic = $("themeIcon"); if (ic) { ic.setAttribute("data-lucide", t === "dark" ? "sun" : "moon"); refreshIcons(); }
+  if (window.__charts) buildDashboardCharts();
+}
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  try { localStorage.setItem("admin_theme", next); } catch (_) {}
+  applyTheme(next);
+}
+(function initTheme() {
+  let t = "light";
+  try { t = localStorage.getItem("admin_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (_) {}
+  document.documentElement.setAttribute("data-theme", t);
+})();
+
+function initHero() {
+  const h = new Date().getHours();
+  const greet = h < 5 ? "ليلة سعيدة" : h < 12 ? "صباح الخير" : h < 18 ? "مساء الخير" : "مساء النور";
+  const name = ($("userInfo")?.textContent || "").trim();
+  if ($("heroGreet")) $("heroGreet").textContent = `${greet}${name && name !== "المشرف" ? "، " + name : ""} 👋`;
+  const d = new Date().toLocaleDateString("ar", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  if ($("heroDate")) $("heroDate").textContent = d;
+  if ($("todayChip")) $("todayChip").textContent = d;
+}
+
+function animateStats() {
+  document.querySelectorAll(".stat .num").forEach(el => {
+    const target = parseInt(String(el.textContent).replace(/[^\d]/g, ""), 10) || 0;
+    if (el.dataset.last === String(target)) return;
+    el.dataset.last = String(target);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || target === 0) { el.textContent = target.toLocaleString("en-US"); return; }
+    const start = performance.now(), dur = 1100;
+    const tick = now => {
+      const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(target * e).toLocaleString("en-US");
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function buildDashboardCharts() {
+  if (!window.Chart || !$("chartMonthly")) return;
+  window.__charts = window.__charts || {};
+  Object.values(window.__charts).forEach(c => c && c.destroy && c.destroy());
+
+  const text = cssVar("--muted"), grid = cssVar("--border");
+  Chart.defaults.font.family = '"IBM Plex Sans Arabic", system-ui, sans-serif';
+  Chart.defaults.color = text;
+
+  // آخر 6 أشهر
+  const labels = [], counts = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    labels.push(d.toLocaleDateString("ar", { month: "short" }));
+    counts.push(propertiesList.filter(p => { const c = new Date(p.created_at); return c.getFullYear() === d.getFullYear() && c.getMonth() === d.getMonth(); }).length);
+  }
+  const ctx = $("chartMonthly").getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, 260);
+  g.addColorStop(0, "rgba(91,115,230,.45)"); g.addColorStop(1, "rgba(91,115,230,0)");
+  window.__charts.m = new Chart(ctx, {
+    type: "line",
+    data: { labels, datasets: [{ label: "عقارات جديدة", data: counts, fill: true, backgroundColor: g, borderColor: "#5b73e6", borderWidth: 3, tension: .42, pointRadius: 5, pointHoverRadius: 8, pointBackgroundColor: cssVar("--surface"), pointBorderColor: "#5b73e6", pointBorderWidth: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: "index" },
+      plugins: { legend: { display: false }, tooltip: { rtl: true, padding: 12, cornerRadius: 12, backgroundColor: "rgba(10,16,34,.92)", titleFont: { weight: "700" }, displayColors: false } },
+      scales: { x: { grid: { display: false }, border: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid }, border: { display: false } } } }
+  });
+
+  // الغرض
+  const buy = propertiesList.filter(p => (p.purpose || "").includes("بيع")).length;
+  const rent = propertiesList.filter(p => (p.purpose || "").includes("إيجار")).length;
+  const other = Math.max(0, propertiesList.length - buy - rent);
+  const cols = ["#12b981", "#c39a45", "#7c5cff"], names = ["للبيع", "للإيجار", "أخرى"], vals = [buy, rent, other];
+  window.__charts.p = new Chart($("chartPurpose"), {
+    type: "doughnut",
+    data: { labels: names, datasets: [{ data: propertiesList.length ? vals : [1], backgroundColor: propertiesList.length ? cols : [grid], borderColor: cssVar("--surface"), borderWidth: 4, hoverOffset: 10, borderRadius: 8 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "72%", plugins: { legend: { display: false }, tooltip: { rtl: true, padding: 10, cornerRadius: 10, enabled: propertiesList.length > 0 } } }
+  });
+  $("purposeLegend").innerHTML = names.map((n, i) => `<span><i style="background:${cols[i]}"></i>${n} (${vals[i]})</span>`).join("");
+}
+
+/* ألوان ثابتة للأفاتار حسب الاسم */
+function nameHue(s) { let h = 0; for (const ch of String(s || "?")) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+
+/* عرض العقارات: بطاقات / جدول */
+let propsView = "cards";
+try { propsView = localStorage.getItem("admin_props_view") || "cards"; } catch (_) {}
+function setPropsView(v) {
+  propsView = v;
+  try { localStorage.setItem("admin_props_view", v); } catch (_) {}
+  renderProperties();
+}
+function syncViewToggle() {
+  $("vtCards")?.classList.toggle("on", propsView === "cards");
+  $("vtTable")?.classList.toggle("on", propsView === "table");
+}
+
+/* ============================== نافذة التأكيد العامة ============================== */
+function openConfirm(title, message, onConfirm, confirmLabel = "حذف نهائي") {
+  $("confirmTitle").textContent = title;
+  $("confirmMessage").textContent = message;
+  const btn = $("confirmActionBtn");
+  btn.textContent = confirmLabel;
+  const newBtn = btn.cloneNode(true);
+  btn.parentNode.replaceChild(newBtn, btn);
+  newBtn.addEventListener("click", async () => {
+    newBtn.disabled = true;
+    try {
+      await onConfirm();
+      closeConfirm();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      newBtn.disabled = false;
+    }
+  });
+  $("confirmModal").classList.add("active");
+  refreshIcons();
+}
+function closeConfirm() { $("confirmModal").classList.remove("active"); }
+
+/* ============================== سجل العمليات الإدارية ============================== */
+async function logActivity(action, targetType, targetId, details) {
+  try {
+    await sb.from("activity_logs").insert({
+      action,
+      target_type: targetType || null,
+      target_id: targetId != null ? String(targetId) : null,
+      details: details || null,
+      admin_id: currentAdmin ? currentAdmin.id : null,
+      admin_email: currentAdmin ? currentAdmin.email : null
+    });
+  } catch (e) {
+    console.error("تعذر تسجيل العملية في سجل النشاطات:", e);
+  }
+}
+
+function toggleSidebarCloseOnMobile() {
+  if (window.innerWidth <= 991) toggleSidebar();
+}
+
+document.querySelectorAll(".nav button[data-page]").forEach(b => {
+  b.addEventListener("click", () => {
+    navigate(b.dataset.page);
+    toggleSidebarCloseOnMobile();
+  });
+});
+
+function navigate(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const target = $("page-" + page);
+  if (target) target.classList.add("active");
+
+  document.querySelectorAll(".nav button[data-page]").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === page);
+  });
+
+  if (page === "dashboard") loadDashboard();
+  if (page === "posts") loadProperties();
+  if (page === "comments") loadComments();
+  if (page === "users") loadUsers();
+  if (page === "media") loadMedia();
+  if (page === "carousel") loadCarousel();
+  if (page === "projects") loadManagedProjects();
+  if (page === "company") loadCompanySettings();
+  if (page === "activity") loadActivity();
+  updateTopTitle(page);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  refreshIcons();
+}
+
+/* ============================== نظام الدخول (Auth) ============================== */
+async function adminLogin() {
+  showErr("authError", "");
+  const email = $("adminEmail").value.trim(), password = $("adminPassword").value;
+  if (!email || !password) return showErr("authError", "يرجى إدخال البريد وكلمة المرور.");
+  const btn = $("btnLogin");
+  btn.disabled = true;
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    await checkAdminSession();
+  } catch (e) {
+    showErr("authError", "فشل تسجيل الدخول: تحقق من البريد الإلكتروني وكلمة المرور.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function adminLogout() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+async function checkAdminSession() {
+  const { data: { user } } = await sb.auth.getUser();
+
+  if (!user) {
+    $("loginView").style.display = "grid";
+    $("app").style.display = "none";
+    refreshIcons();
+    return;
+  }
+
+  // التحقق الفعلي من صلاحية الأدمن من جدول profiles (لا يعتمد على مجرد تسجيل الدخول)
+  const { data: profile, error } = await sb.from("profiles").select("id, username, is_admin").eq("id", user.id).single();
+
+  if (error || !profile || profile.is_admin !== true) {
+    await sb.auth.signOut();
+    $("loginView").style.display = "grid";
+    $("app").style.display = "none";
+    showErr("authError", "هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم.");
+    refreshIcons();
+    return;
+  }
+
+  currentAdmin = { id: user.id, email: user.email };
+  $("loginView").style.display = "none";
+  $("app").style.display = "flex";
+  $("userInfo").textContent = profile.username || user.email || "المشرف";
+  $("avatar").textContent = (profile.username || user.email || "م").charAt(0).toUpperCase();
+  initHero();
+  applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+  navigate("dashboard");
+  refreshIcons();
+}
+
+/* ============================== لوحة التحكم Dashboard ============================== */
+async function loadDashboard() {
+  const grid = $("page-dashboard");
+  try {
+    const [postsRes, commentsRes, likesRes, usersRes, viewsRes, activityRes] = await Promise.all([
+      sb.from("properties").select("id, title, city, price, currency, purpose, created_at").order("created_at", { ascending: false }),
+      sb.from("property_comments").select("id", { count: "exact", head: true }),
+      sb.from("property_likes").select("id", { count: "exact", head: true }),
+      sb.from("profiles").select("id", { count: "exact", head: true }),
+      sb.from("properties").select("views"),
+      sb.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(8)
+    ]);
+
+    propertiesList = postsRes.data || [];
+    $("sTotalPosts").textContent = propertiesList.length;
+    $("navPostsCount").textContent = propertiesList.length;
+
+    $("sTotalComments").textContent = commentsRes.count ?? 0;
+    $("navCommentsCount").textContent = commentsRes.count ?? 0;
+    $("sTotalLikes").textContent = likesRes.count ?? 0;
+    $("sTotalUsers").textContent = usersRes.count ?? 0;
+    $("navUsersCount").textContent = usersRes.count ?? 0;
+
+    const totalViews = (viewsRes.data || []).reduce((sum, r) => sum + (Number(r.views) || 0), 0);
+    $("sTotalViews").textContent = totalViews;
+
+    const weekAgo = Date.now() - 7 * 86400000;
+    const newCount = propertiesList.filter(p => new Date(p.created_at).getTime() >= weekAgo).length;
+    $("sNewPosts").textContent = newCount;
+    animateStats();
+    buildDashboardCharts();
+
+    renderLatestProperties();
+
+    activityListCache = activityRes.data || [];
+    renderLatestActivity();
+  } catch (e) {
+    toast("تعذر تحميل بيانات لوحة التحكم، تحقق من اتصال قاعدة البيانات.", "error");
+    console.error(e);
+  }
+}
+
+function renderLatestProperties() {
+  const arr = propertiesList.slice(0, 5);
+  $("latestPosts").innerHTML = arr.length ? arr.map(p => `
+    <div class="activity">
+      <div class="aico">${icon("building")}</div>
+      <div>
+        <div class="atext"><strong>${esc(p.title || "عقار بدون عنوان")}</strong> — ${esc(p.city || "")} ${p.price ? "· " + esc(p.price) + " " + esc(p.currency || "") : ""} ${p.purpose ? `<span class="badge ${String(p.purpose).includes("بيع") ? "buy" : "gold"}" style="margin-right:6px">${esc(p.purpose)}</span>` : ""}</div>
+        <div class="atime">${getRelativeTime(p.created_at)}</div>
+      </div>
+    </div>
+  `).join("") : `<div class="empty-state">${icon("inbox")}<p>لا توجد عقارات حالياً.</p></div>`;
+  refreshIcons();
+}
+
+function renderLatestActivity() {
+  $("latestActivity").innerHTML = activityListCache.length ? activityListCache.map(a => `
+    <div class="activity">
+      <div class="aico">${icon(activityIcon(a.action))}</div>
+      <div>
+        <div class="atext"><strong>${esc(a.action)}</strong> ${a.details ? "— " + esc(a.details) : ""}</div>
+        <div class="atime">${esc(a.admin_email || "")} · ${getRelativeTime(a.created_at)}</div>
+      </div>
+    </div>
+  `).join("") : `<div class="empty-state">${icon("history")}<p>لا توجد نشاطات إدارية بعد.</p></div>`;
+  refreshIcons();
+}
+
+function activityIcon(action) {
+  if (!action) return "activity";
+  if (action.includes("حذف")) return "trash-2";
+  if (action.includes("تعديل")) return "square-pen";
+  if (action.includes("إنشاء") || action.includes("إضافة")) return "plus-circle";
+  return "activity";
+}
+
+/* ============================== إدارة العقارات (Properties) ============================== */
+async function loadProperties() {
+  $("postsList").innerHTML = `<div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div>`;
+  try {
+    const { data, error } = await sb
+      .from("properties")
+      .select(`*, property_images(id, image_url, storage_path), property_videos(id, video_url, storage_path), property_likes(id), property_comments(id)`)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    propertiesList = data || [];
+    $("navPostsCount").textContent = propertiesList.length;
+    renderProperties();
+    refreshCommentsPropertyFilter();
+  } catch (e) {
+    $("postsList").innerHTML = `<div class="empty-state">${icon("triangle-alert")}<p>تعذر تحميل العقارات: ${esc(e.message || "")}</p></div>`;
+    refreshIcons();
+  }
+}
+
+function renderProperties() {
+  const q = ($("postsSearch")?.value || "").trim().toLowerCase();
+  const purposeFilter = $("postsPurposeFilter")?.value || "all";
+  const sortBy = $("postsSort")?.value || "newest";
+
+  let list = propertiesList.slice();
+
+  if (q) {
+    list = list.filter(p => [p.title, p.description, p.city, p.location, p.property_type, p.purpose]
+      .filter(Boolean).join(" ").toLowerCase().includes(q));
+  }
+  if (purposeFilter !== "all") {
+    list = list.filter(p => (p.purpose || "").includes(purposeFilter));
+  }
+  list.sort((a, b) => {
+    const da = new Date(a.created_at).getTime(), db = new Date(b.created_at).getTime();
+    return sortBy === "oldest" ? da - db : db - da;
+  });
+
+  if (!list.length) {
+    $("postsList").innerHTML = `<div class="empty-state">${icon("building-2")}<p>لا توجد عقارات مطابقة.</p></div>`;
+    refreshIcons();
+    return;
+  }
+
+  syncViewToggle();
+  const countLine = `<div class="result-count">${list.length} عقار من أصل ${propertiesList.length}</div>`;
+  if (propsView === "cards") {
+    $("postsList").innerHTML = countLine + `<div class="prop-grid">${list.map((p, i) => {
+      const imgs = p.property_images || [], vids = p.property_videos || [];
+      const img = imgs.length ? imgs[0].image_url : null, vid = vids.length ? vids[0].video_url : null;
+      const media = img ? `<img loading="lazy" src="${esc(img)}" alt="">` : (vid ? `<video src="${esc(vid)}" muted preload="metadata"></video>` : `<div class="pc-ph">${icon("building-2")}</div>`);
+      const likes = p.property_likes ? p.property_likes.length : 0, comments = p.property_comments ? p.property_comments.length : 0, views = p.views || 0;
+      const mcount = imgs.length + vids.length;
+      const isBuy = (p.purpose || "").includes("بيع");
+      return `
+      <article class="prop-card" style="--i:${Math.min(i, 12)}">
+        <div class="pc-media">
+          ${media}
+          <div class="pc-badges">
+            ${p.purpose ? `<span class="badge ${isBuy ? "buy" : "gold"}">${esc(p.purpose)}</span>` : "<span></span>"}
+            <span class="media-count">${icon("images")} ${mcount}</span>
+          </div>
+          ${p.price ? `<div class="pc-price">${esc(Number(p.price).toLocaleString("en-US"))}<small>${esc(p.currency || "")}</small></div>` : ""}
+        </div>
+        <div class="pc-body">
+          <h4>${esc(p.title || "بدون عنوان")}</h4>
+          <div class="pc-loc">${icon("map-pin")}<span>${esc([p.city, p.location].filter(Boolean).join(" · ") || "الموقع غير محدد")}</span>${p.property_type ? `<span class="badge" style="margin-right:auto">${esc(p.property_type)}</span>` : ""}</div>
+          <div class="pc-metrics">
+            <div class="m-like"><span>${icon("heart")}${likes}</span><small>إعجاب</small></div>
+            <div class="m-com"><span>${icon("message-circle")}${comments}</span><small>تعليق</small></div>
+            <div class="m-view"><span>${icon("eye")}${views}</span><small>مشاهدة</small></div>
+          </div>
+        </div>
+        <div class="pc-foot">
+          <time>${icon("calendar")}${new Date(p.created_at).toLocaleDateString("ar-SY")}</time>
+          <div class="row-actions">
+            <button class="small-btn" title="تعديل" onclick="editProperty('${p.id}')">${icon("square-pen")}</button>
+            <button class="small-btn danger" title="حذف" onclick="confirmDeleteProperty('${p.id}')">${icon("trash-2")}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("")}</div>`;
+    refreshIcons();
+    return;
+  }
+
+  $("postsList").innerHTML = `
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>الوسائط</th><th>العنوان</th><th>الغرض/النوع</th><th>السعر</th><th>المدينة</th><th>التاريخ</th><th>إعجاب</th><th>تعليق</th><th>مشاهدة</th><th>الإجراءات</th></tr>
+        </thead>
+        <tbody>
+          ${list.map(p => {
+            const img = p.property_images && p.property_images.length ? p.property_images[0].image_url : null;
+            const vid = p.property_videos && p.property_videos.length ? p.property_videos[0].video_url : null;
+            const thumb = vid ? `<video class="thumb" src="${esc(vid)}" muted></video>` : (img ? `<img class="thumb" src="${esc(img)}">` : `<div class="thumb"></div>`);
+            const likes = p.property_likes ? p.property_likes.length : 0;
+            const comments = p.property_comments ? p.property_comments.length : 0;
+            const views = p.views || 0;
+            return `
+            <tr>
+              <td class="td-thumb" data-label="الوسائط">${thumb}</td>
+              <td data-label="العنوان"><strong>${esc(p.title || "بدون عنوان")}</strong></td>
+              <td data-label="الغرض/النوع">${p.purpose ? `<span class="badge ${p.purpose.includes('بيع') ? 'buy' : 'gold'}">${esc(p.purpose)}</span>` : ""} ${p.property_type ? `<span class="badge">${esc(p.property_type)}</span>` : ""}</td>
+              <td data-label="السعر">${p.price ? esc(p.price) + " " + esc(p.currency || "") : "-"}</td>
+              <td data-label="المدينة">${esc(p.city || "-")}</td>
+              <td data-label="التاريخ">${new Date(p.created_at).toLocaleDateString("ar-SY")}</td>
+              <td data-label="إعجاب">${likes}</td>
+              <td data-label="تعليق">${comments}</td>
+              <td data-label="مشاهدة">${views}</td>
+              <td data-label="الإجراءات">
+                <div class="row-actions">
+                  <button class="small-btn" title="تعديل" onclick="editProperty('${p.id}')">${icon("square-pen")}</button>
+                  <button class="small-btn danger" title="حذف" onclick="confirmDeleteProperty('${p.id}')">${icon("trash-2")}</button>
+                </div>
+              </td>
+            </tr>
+          `;}).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  refreshIcons();
+}
+
+function editProperty(id) {
+  const p = propertiesList.find(x => String(x.id) === String(id));
+  if (!p) return toast("تعذر العثور على العقار.", "error");
+
+  resetPostForm(false);
+  $("editingPostId").value = p.id;
+  $("propTitle").value = p.title || "";
+  $("propDescription").value = p.description || "";
+  $("propPurpose").value = p.purpose || "";
+  $("propType").value = p.property_type || "";
+  $("propPrice").value = p.price || "";
+  $("propCurrency").value = p.currency || "";
+  $("propCity").value = p.city || "";
+  $("propLocation").value = p.location || "";
+  $("composerHeading").textContent = "تعديل العقار";
+
+  renderExistingMedia(p);
+  updatePostPreview();
+  navigate("post-form");
+}
+
+function renderExistingMedia(p) {
+  const images = p.property_images || [];
+  const videos = p.property_videos || [];
+  const items = [
+    ...images.map(m => ({ ...m, kind: "image", table: "property_images" })),
+    ...videos.map(m => ({ ...m, kind: "video", table: "property_videos" }))
+  ];
+  if (!items.length) {
+    $("existingMediaWrap").style.display = "none";
+    $("existingMediaList").innerHTML = "";
+    return;
+  }
+  $("existingMediaWrap").style.display = "block";
+  $("existingMediaList").innerHTML = items.map(m => `
+    <div class="media-chip">
+      ${m.kind === "video" ? `<video src="${esc(m.video_url)}" muted></video>` : `<img src="${esc(m.image_url)}">`}
+      <button title="حذف هذا الملف" onclick="confirmDeleteMedia('${m.table}', '${m.id}', ${m.storage_path ? `'${esc(m.storage_path)}'` : "null"}, '${p.id}')">${icon("x")}</button>
+    </div>
+  `).join("");
+  refreshIcons();
+}
+
+function confirmDeleteMedia(table, mediaId, storagePath, propertyId) {
+  openConfirm(
+    "حذف الملف؟",
+    "سيتم حذف هذا الملف نهائياً من قاعدة البيانات ومساحة التخزين. لا يمكن التراجع عن هذه العملية.",
+    async () => {
+      try {
+        if (storagePath && storagePath !== "null") {
+          await sb.storage.from(BUCKET_NAME).remove([storagePath]);
+        }
+        const { error } = await sb.from(table).delete().eq("id", mediaId);
+        if (error) throw error;
+        await logActivity("حذف وسائط", table, mediaId, `مرتبط بالعقار ${propertyId}`);
+        toast("تم حذف الملف نهائياً بنجاح.");
+        await loadProperties();
+        const p = propertiesList.find(x => String(x.id) === String(propertyId));
+        if (p) renderExistingMedia(p);
+      } catch (e) {
+        toast("تعذر حذف الملف، تحقق من الصلاحيات أو اتصال قاعدة البيانات.", "error");
+        console.error(e);
+      }
+    }
+  );
+}
+
+function confirmDeleteProperty(id) {
+  const p = propertiesList.find(x => String(x.id) === String(id));
+  openConfirm(
+    "حذف العقار نهائياً؟",
+    "سيتم حذف العقار وجميع التعليقات والإعجابات والوسائط المرتبطة به. لا يمكن التراجع عن هذه العملية.",
+    () => deleteProperty(id, p)
+  );
+}
+
+async function deleteProperty(id, cachedProp) {
+  try {
+    const p = cachedProp || propertiesList.find(x => String(x.id) === String(id));
+
+    // 1) حذف ملفات الوسائط من Storage أولاً
+    const paths = [];
+    (p?.property_images || []).forEach(m => { if (m.storage_path) paths.push(m.storage_path); });
+    (p?.property_videos || []).forEach(m => { if (m.storage_path) paths.push(m.storage_path); });
+    if (paths.length) {
+      const { error: storageErr } = await sb.storage.from(BUCKET_NAME).remove(paths);
+      if (storageErr) console.error("تعذر حذف بعض ملفات التخزين:", storageErr);
+    }
+
+    // 2) حذف السجلات المرتبطة صراحةً (آمن سواء كان CASCADE مفعّلاً في القاعدة أم لا)
+    await sb.from("property_comments").delete().eq("property_id", id);
+    await sb.from("property_likes").delete().eq("property_id", id);
+    await sb.from("property_images").delete().eq("property_id", id);
+    await sb.from("property_videos").delete().eq("property_id", id);
+
+    // 3) حذف العقار نفسه نهائياً
+    const { error } = await sb.from("properties").delete().eq("id", id);
+    if (error) throw error;
+
+    await logActivity("حذف منشور", "properties", id, p ? p.title : null);
+    toast("تم حذف المنشور نهائياً بنجاح");
+    await loadProperties();
+    await loadDashboard();
+  } catch (e) {
+    toast("تعذر حذف المنشور، تحقق من الصلاحيات أو اتصال قاعدة البيانات.", "error");
+    console.error(e);
+  }
+}
+
+/* ============================== نموذج إضافة/تعديل عقار ============================== */
+async function handleFileSelect(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  selectedFiles = files;
+  $("previewBox").style.display = "block";
+  $("previewContent").innerHTML = files.map(f => {
+    const url = URL.createObjectURL(f);
+    return f.type.startsWith("video/") ? `<video src="${url}" controls></video>` : `<img src="${url}">`;
+  }).join("");
+  updatePostPreview();
+}
+
+function clearMedia() {
+  selectedFiles = [];
+  $("mediaFile").value = "";
+  $("previewBox").style.display = "none";
+  $("previewContent").innerHTML = "";
+  updatePostPreview();
+}
+
+async function executePublishingPipeline() {
+  showErr("postError", "");
+  const title = $("propTitle").value.trim();
+  const description = $("propDescription").value.trim();
+  const editId = $("editingPostId").value;
+
+  if (!title) return showErr("postError", "يرجى كتابة عنوان العقار.");
+
+  const pBox = $("progressBox");
+  const btnPublish = $("btnPublishNow");
+
+  pBox.style.display = "block";
+  btnPublish.disabled = true;
+
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+
+    const propertyPayload = {
+      title,
+      description,
+      purpose: $("propPurpose").value.trim() || null,
+      property_type: $("propType").value.trim() || null,
+      price: parseFloat($("propPrice").value) || 0,
+      currency: $("propCurrency").value.trim() || "USD",
+      city: $("propCity").value.trim() || null,
+      location: $("propLocation").value.trim() || null
+    };
+    if (!editId) propertyPayload.owner_id = user ? user.id : null;
+
+    let propertyId = editId;
+
+    if (editId) {
+      const { error } = await sb.from("properties").update(propertyPayload).eq("id", editId);
+      if (error) throw error;
+    } else {
+      const { data, error } = await sb.from("properties").insert([propertyPayload]).select().single();
+      if (error) throw error;
+      propertyId = data.id;
+    }
+
+    if (selectedFiles.length && propertyId) {
+      for (const file of selectedFiles) {
+        const isVideo = file.type.startsWith("video/");
+        const ext = file.name.split(".").pop();
+        const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+        const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(fileName, file, { upsert: true });
+        if (upErr) throw upErr;
+
+        const { data: publicData } = sb.storage.from(BUCKET_NAME).getPublicUrl(fileName);
+        const mediaUrl = publicData.publicUrl;
+
+        if (isVideo) {
+          await sb.from("property_videos").insert([{ property_id: propertyId, storage_path: fileName, video_url: mediaUrl }]);
+        } else {
+          await sb.from("property_images").insert([{ property_id: propertyId, storage_path: fileName, image_url: mediaUrl }]);
+        }
+      }
+    }
+
+    await logActivity(editId ? "تعديل منشور" : "إنشاء منشور", "properties", propertyId, title);
+    toast(editId ? "تم تحديث العقار بنجاح!" : "تم حفظ العقار بنجاح!");
+    resetPostForm();
+    await loadProperties();
+    await loadDashboard();
+    navigate("posts");
+  } catch (e) {
+    showErr("postError", "فشل الحفظ: " + (e.message || "تحقق من اتصال قاعدة البيانات والصلاحيات."));
+  } finally {
+    pBox.style.display = "none";
+    btnPublish.disabled = false;
+  }
+}
+
+function resetPostForm(resetHeading = true) {
+  $("editingPostId").value = "";
+  $("propTitle").value = "";
+  $("propDescription").value = "";
+  $("propPurpose").value = "";
+  $("propType").value = "";
+  $("propPrice").value = "";
+  $("propCurrency").value = "";
+  $("propCity").value = "";
+  $("propLocation").value = "";
+  $("existingMediaWrap").style.display = "none";
+  $("existingMediaList").innerHTML = "";
+  clearMedia();
+  if (resetHeading) $("composerHeading").textContent = "إضافة عقار جديد";
+}
+
+function updatePostPreview() {
+  const t = $("propTitle").value.trim(), c = $("propDescription").value.trim();
+  const price = $("propPrice").value, curr = $("propCurrency").value;
+  const url = selectedFiles.length ? URL.createObjectURL(selectedFiles[0]) : null;
+  const isVideo = selectedFiles.length && selectedFiles[0].type.startsWith("video/");
+
+  $("postPreviewBox").innerHTML = `
+    ${url ? (isVideo ? `<video src="${esc(url)}" controls style="width:100%;max-height:220px"></video>` : `<img src="${esc(url)}" style="width:100%;max-height:220px;object-fit:cover">`) : ""}
+    <h4 style="margin:8px 0">${esc(t || "عنوان العقار")}</h4>
+    <p style="font-size:12px;color:var(--primary2);font-weight:bold">${esc(price || "0")} ${esc(curr || "")}</p>
+    <p style="font-size:13px">${esc(c || "تفاصيل العقار...")}</p>
+  `;
+}
+
+["propTitle", "propDescription", "propPrice", "propCurrency"].forEach(id => {
+  document.addEventListener("input", e => { if (e.target.id === id) updatePostPreview(); });
+});
+
+/* ============================== إدارة التعليقات ============================== */
+async function loadComments() {
+  $("commentsListWrap").innerHTML = `<div class="skeleton-row"></div><div class="skeleton-row"></div>`;
+  try {
+    const { data: comments, error } = await sb
+      .from("property_comments")
+      .select("*, properties(id, title)")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+
+    const userIds = [...new Set((comments || []).map(c => c.user_id).filter(Boolean))];
+    let profilesMap = {};
+    if (userIds.length) {
+      const { data: profiles } = await sb.from("profiles").select("id, username").in("id", userIds);
+      (profiles || []).forEach(p => { profilesMap[p.id] = p.username; });
+    }
+
+    commentsList = (comments || []).map(c => ({ ...c, _username: profilesMap[c.user_id] || "مستخدم" }));
+    refreshCommentsPropertyFilter();
+    renderComments();
+  } catch (e) {
+    $("commentsListWrap").innerHTML = `<div class="empty-state">${icon("triangle-alert")}<p>تعذر تحميل التعليقات: ${esc(e.message || "")}</p></div>`;
+    refreshIcons();
+  }
+}
+
+function refreshCommentsPropertyFilter() {
+  const sel = $("commentsPropertyFilter");
+  if (!sel) return;
+  const current = sel.value;
+  const options = propertiesList.map(p => `<option value="${p.id}">${esc(p.title || "بدون عنوان")}</option>`).join("");
+  sel.innerHTML = `<option value="all">كل العقارات</option>${options}`;
+  if ([...sel.options].some(o => o.value === current)) sel.value = current;
+}
+
+function renderComments() {
+  const q = ($("commentsSearch")?.value || "").trim().toLowerCase();
+  const propFilter = $("commentsPropertyFilter")?.value || "all";
+  const sortBy = $("commentsSort")?.value || "newest";
+
+  let list = commentsList.slice();
+  if (q) {
+    list = list.filter(c => [c.comment, c._username, c.properties?.title].filter(Boolean).join(" ").toLowerCase().includes(q));
+  }
+  if (propFilter !== "all") {
+    list = list.filter(c => String(c.property_id) === String(propFilter));
+  }
+  list.sort((a, b) => {
+    const da = new Date(a.created_at).getTime(), db = new Date(b.created_at).getTime();
+    return sortBy === "oldest" ? da - db : db - da;
+  });
+
+  if (!list.length) {
+    $("commentsListWrap").innerHTML = `<div class="empty-state">${icon("message-square")}<p>لا توجد تعليقات مطابقة.</p></div>`;
+    refreshIcons();
+    return;
+  }
+
+  $("commentsListWrap").innerHTML = `<div class="result-count">${list.length} تعليق</div><div class="mini-grid">${list.map((c, i) => `
+    <article class="mini-card" style="--i:${Math.min(i, 14)}">
+      <div class="mc-head">
+        <div class="mc-av" style="--h:${nameHue(c._username)}">${esc(String(c._username || "?").charAt(0).toUpperCase())}</div>
+        <div><strong>${esc(c._username)}</strong><small>${getRelativeTime(c.created_at)}</small></div>
+      </div>
+      <p class="mc-quote">${esc(c.comment || "")}</p>
+      <div class="mc-foot">
+        <span class="mc-chip" title="${esc(c.properties?.title || "عقار محذوف")}">${icon("building")}${esc(c.properties?.title || "عقار محذوف")}</span>
+        <button class="small-btn danger" title="حذف" onclick="confirmDeleteComment('${c.id}')">${icon("trash-2")}</button>
+      </div>
+    </article>`).join("")}</div>`;
+  refreshIcons();
+}
+
+function confirmDeleteComment(id) {
+  openConfirm(
+    "حذف التعليق نهائياً؟",
+    "سيتم حذف هذا التعليق نهائياً من قاعدة البيانات. لا يمكن التراجع عن هذه العملية.",
+    () => deleteComment(id)
+  );
+}
+
+async function deleteComment(id) {
+  try {
+    const { error } = await sb.from("property_comments").delete().eq("id", id);
+    if (error) throw error;
+    await logActivity("حذف تعليق", "property_comments", id, null);
+    toast("تم حذف التعليق نهائياً بنجاح");
+    await loadComments();
+    await loadDashboard();
+  } catch (e) {
+    toast("تعذر حذف التعليق، تحقق من الصلاحيات أو اتصال قاعدة البيانات.", "error");
+    console.error(e);
+  }
+}
+
+/* ============================== إدارة المستخدمين ============================== */
+async function loadUsers() {
+  $("usersListWrap").innerHTML = `<div class="skeleton-row"></div><div class="skeleton-row"></div>`;
+  try {
+    const { data, error } = await sb.from("profiles").select("*").order("created_at", { ascending: false });
+    if (error) throw error;
+    usersList = data || [];
+    $("navUsersCount").textContent = usersList.length;
+    renderUsers();
+  } catch (e) {
+    $("usersListWrap").innerHTML = `<div class="empty-state">${icon("triangle-alert")}<p>تعذر تحميل المستخدمين: ${esc(e.message || "")}</p></div>`;
+    refreshIcons();
+  }
+}
+
+function renderUsers() {
+  const q = ($("usersSearch")?.value || "").trim().toLowerCase();
+  const sortBy = $("usersSort")?.value || "newest";
+
+  let list = usersList.map(u => {
+    const postsCount = propertiesList.filter(p => p.owner_id === u.id).length;
+    const commentsCount = commentsList.filter(c => c.user_id === u.id).length;
+    return { ...u, _postsCount: postsCount, _commentsCount: commentsCount };
+  });
+
+  if (q) list = list.filter(u => (u.username || "").toLowerCase().includes(q));
+
+  list.sort((a, b) => {
+    if (sortBy === "most_active") return (b._postsCount + b._commentsCount) - (a._postsCount + a._commentsCount);
+    const da = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const db = b.created_at ? new Date(b.created_at).getTime() : 0;
+    return sortBy === "oldest" ? da - db : db - da;
+  });
+
+  if (!list.length) {
+    $("usersListWrap").innerHTML = `<div class="empty-state">${icon("users")}<p>لا يوجد مستخدمون مطابقون.</p></div>`;
+    refreshIcons();
+    return;
+  }
+
+  $("usersListWrap").innerHTML = `<div class="result-count">${list.length} مستخدم</div><div class="mini-grid">${list.map((u, i) => `
+    <article class="mini-card" style="--i:${Math.min(i, 14)}">
+      <div class="mc-head">
+        <div class="mc-av" style="--h:${nameHue(u.username)}">${esc(String(u.username || "?").charAt(0).toUpperCase())}</div>
+        <div><strong>${esc(u.username || "بدون اسم")}</strong><small>${u.created_at ? "منذ " + new Date(u.created_at).toLocaleDateString("ar-SY") : "تاريخ غير متوفر"}</small></div>
+        ${u.is_admin ? '<span class="badge gold dot">مشرف</span>' : '<span class="badge dot">مستخدم</span>'}
+      </div>
+      <div class="mc-stats">
+        <div><b>${u._postsCount}</b><span>عقارات</span></div>
+        <div><b>${u._commentsCount}</b><span>تعليقات</span></div>
+      </div>
+    </article>`).join("")}</div>`;
+  refreshIcons();
+}
+
+/* ============================== إدارة الوسائط ============================== */
+async function loadMedia() {
+  $("mediaListWrap").innerHTML = `<div class="skeleton-row"></div><div class="skeleton-row"></div>`;
+  if (!propertiesList.length) await loadProperties();
+  renderMedia();
+}
+
+function renderMedia() {
+  const q = ($("mediaSearch")?.value || "").trim().toLowerCase();
+  const typeFilter = $("mediaTypeFilter")?.value || "all";
+
+  let items = [];
+  propertiesList.forEach(p => {
+    (p.property_images || []).forEach(m => items.push({ ...m, kind: "image", table: "property_images", propTitle: p.title, propId: p.id, created_at: p.created_at }));
+    (p.property_videos || []).forEach(m => items.push({ ...m, kind: "video", table: "property_videos", propTitle: p.title, propId: p.id, created_at: p.created_at }));
+  });
+
+  if (typeFilter !== "all") items = items.filter(m => m.kind === typeFilter);
+  if (q) items = items.filter(m => (m.propTitle || "").toLowerCase().includes(q));
+
+  if (!items.length) {
+    $("mediaListWrap").innerHTML = `<div class="empty-state">${icon("images")}<p>لا توجد ملفات وسائط مطابقة.</p></div>`;
+    refreshIcons();
+    return;
+  }
+
+  $("mediaListWrap").innerHTML = `<div class="result-count">${items.length} ملف</div><div class="media-grid">${items.map((m, i) => `
+    <div class="media-tile" style="--i:${Math.min(i, 20)}">
+      <div class="mt-img">
+        ${m.kind === "video" ? `<video src="${esc(m.video_url)}" muted preload="metadata"></video>` : `<img loading="lazy" src="${esc(m.image_url)}" alt="">`}
+        <span class="badge mt-kind ${m.kind === "video" ? "gold" : ""}" style="background:rgba(255,255,255,.9)">${icon(m.kind === "video" ? "video" : "image")} ${m.kind === "video" ? "فيديو" : "صورة"}</span>
+        <button class="small-btn danger mt-del" title="حذف" onclick="confirmDeleteMedia('${m.table}', '${m.id}', ${m.storage_path ? `'${esc(m.storage_path)}'` : "null"}, '${m.propId}')">${icon("trash-2")}</button>
+      </div>
+      <div class="mt-info">
+        <a href="#" onclick="event.preventDefault(); editProperty('${m.propId}')">${esc(m.propTitle || "بدون عنوان")}</a>
+        <small>${new Date(m.created_at).toLocaleDateString("ar-SY")}</small>
+      </div>
+    </div>`).join("")}</div>`;
+  refreshIcons();
+}
+
+/* ============================== شريط الصور المتحرك (Hero Carousel) ============================== */
+let carouselList = [];
+
+function extractStoragePathFromUrl(url) {
+  if (!url) return null;
+  const marker = `/object/public/${BUCKET_NAME}/`;
+  const idx = url.indexOf(marker);
+  if (idx === -1) return null;
+  return decodeURIComponent(url.slice(idx + marker.length));
+}
+
+async function loadCarousel() {
+  $("carouselListWrap").innerHTML = `<div class="skeleton-row"></div><div class="skeleton-row"></div>`;
+  try {
+    const { data, error } = await sb
+      .from("hero_carousel_images")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    carouselList = data || [];
+    renderCarousel();
+  } catch (e) {
+    $("carouselListWrap").innerHTML = `<div class="empty-state">${icon("triangle-alert")}<p>تعذر تحميل صور الشريط: ${esc(e.message || "")}</p></div>`;
+    refreshIcons();
+  }
+}
+
+function renderCarousel() {
+  if (!carouselList.length) {
+    $("carouselListWrap").innerHTML = `<div class="empty-state">${icon("gallery-horizontal")}<p>لا توجد صور في الشريط المتحرك بعد. ابدأ برفع أول صورة.</p></div>`;
+    refreshIcons();
+    return;
+  }
+  $("carouselListWrap").innerHTML = `
+    <div class="carousel-grid">
+      ${carouselList.map((c, idx) => `
+        <div class="carousel-card">
+          <div class="cimg-wrap">
+            <img src="${esc(c.image_url)}">
+            <span class="corder">#${idx + 1}</span>
+          </div>
+          <div class="cbody">
+            <input type="text" value="${esc(c.caption || "")}" placeholder="وصف الصورة"
+              onchange="updateCarouselCaption('${c.id}', this.value)">
+            <div class="crow">
+              <label class="switch">
+                <input type="checkbox" ${c.is_active ? "checked" : ""} onchange="toggleCarouselActive('${c.id}', this.checked)">
+                <span class="slider"></span>
+              </label>
+              <span style="font-size:11px;color:var(--muted)">${c.is_active ? "ظاهرة في الموقع" : "مخفية"}</span>
+              <div class="cactions">
+                <button class="small-btn" title="تحريك للأعلى" ${idx === 0 ? "disabled" : ""} onclick="moveCarouselItem(${idx}, -1)">${icon("chevron-up")}</button>
+                <button class="small-btn" title="تحريك للأسفل" ${idx === carouselList.length - 1 ? "disabled" : ""} onclick="moveCarouselItem(${idx}, 1)">${icon("chevron-down")}</button>
+                <button class="small-btn danger" title="حذف" onclick="confirmDeleteCarousel('${c.id}')">${icon("trash-2")}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  refreshIcons();
+}
+
+async function addCarouselImage(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const caption = $("carouselCaptionInput").value.trim();
+
+  try {
+    const ext = file.name.split(".").pop();
+    const fileName = `carousel_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const { error: upErr } = await sb.storage.from(BUCKET_NAME).upload(fileName, file, { upsert: true });
+    if (upErr) throw upErr;
+
+    const { data: publicData } = sb.storage.from(BUCKET_NAME).getPublicUrl(fileName);
+    const nextOrder = carouselList.length ? Math.max(...carouselList.map(c => c.sort_order || 0)) + 1 : 1;
+
+    const { error } = await sb.from("hero_carousel_images").insert([{
+      image_url: publicData.publicUrl,
+      caption: caption || null,
+      is_active: true,
+      sort_order: nextOrder
+    }]);
+    if (error) throw error;
+
+    await logActivity("إضافة صورة للشريط المتحرك", "hero_carousel_images", fileName, caption || null);
+    toast("تم رفع الصورة وإضافتها إلى الشريط بنجاح");
+    $("carouselFileInput").value = "";
+    $("carouselCaptionInput").value = "";
+    await loadCarousel();
+  } catch (err) {
+    toast("تعذر رفع الصورة، تحقق من الصلاحيات أو اتصال قاعدة البيانات.", "error");
+    console.error(err);
+  }
+}
+
+async function updateCarouselCaption(id, caption) {
+  try {
+    const { error } = await sb.from("hero_carousel_images").update({ caption: caption || null }).eq("id", id);
+    if (error) throw error;
+    const item = carouselList.find(c => String(c.id) === String(id));
+    if (item) item.caption = caption;
+    toast("تم تحديث الوصف بنجاح");
+  } catch (e) {
+    toast("تعذر تحديث الوصف، تحقق من الصلاحيات.", "error");
+    console.error(e);
+  }
+}
+
+async function toggleCarouselActive(id, isActive) {
+  try {
+    const { error } = await sb.from("hero_carousel_images").update({ is_active: isActive }).eq("id", id);
+    if (error) throw error;
+    const item = carouselList.find(c => String(c.id) === String(id));
+    if (item) item.is_active = isActive;
+    await logActivity(isActive ? "تفعيل صورة في الشريط" : "إخفاء صورة من الشريط", "hero_carousel_images", id, null);
+    renderCarousel();
+  } catch (e) {
+    toast("تعذر تحديث حالة الصورة، تحقق من الصلاحيات.", "error");
+    console.error(e);
+  }
+}
+
+async function moveCarouselItem(index, direction) {
+  const otherIndex = index + direction;
+  if (otherIndex < 0 || otherIndex >= carouselList.length) return;
+
+  const a = carouselList[index], b = carouselList[otherIndex];
+  const aOrder = a.sort_order ?? index, bOrder = b.sort_order ?? otherIndex;
+
+  try {
+    await Promise.all([
+      sb.from("hero_carousel_images").update({ sort_order: bOrder }).eq("id", a.id),
+      sb.from("hero_carousel_images").update({ sort_order: aOrder }).eq("id", b.id)
+    ]);
+    await loadCarousel();
+  } catch (e) {
+    toast("تعذر تغيير الترتيب، تحقق من الصلاحيات.", "error");
+    console.error(e);
+  }
+}
+
+function confirmDeleteCarousel(id) {
+  openConfirm(
+    "حذف الصورة نهائياً؟",
+    "سيتم حذف هذه الصورة نهائياً من الشريط المتحرك ومساحة التخزين. لا يمكن التراجع عن هذه العملية.",
+    () => deleteCarouselImage(id)
+  );
+}
+
+async function deleteCarouselImage(id) {
+  try {
+    const item = carouselList.find(c => String(c.id) === String(id));
+    const storagePath = item ? extractStoragePathFromUrl(item.image_url) : null;
+
+    if (storagePath) {
+      await sb.storage.from(BUCKET_NAME).remove([storagePath]);
+    }
+    const { error } = await sb.from("hero_carousel_images").delete().eq("id", id);
+    if (error) throw error;
+
+    await logActivity("حذف صورة من الشريط المتحرك", "hero_carousel_images", id, null);
+    toast("تم حذف الصورة نهائياً بنجاح");
+    await loadCarousel();
+  } catch (e) {
+    toast("تعذر حذف الصورة، تحقق من الصلاحيات أو اتصال قاعدة البيانات.", "error");
+    console.error(e);
+  }
+}
+
+/* ============================== سجل العمليات الإدارية (صفحة كاملة) ============================== */
+async function loadActivity() {
+  $("activityListWrap").innerHTML = `<div class="skeleton-row"></div><div class="skeleton-row"></div>`;
+  try {
+    const { data, error } = await sb.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(150);
+    if (error) throw error;
+    activityListCache = data || [];
+    renderActivityPage();
+  } catch (e) {
+    $("activityListWrap").innerHTML = `<div class="empty-state">${icon("triangle-alert")}<p>تعذر تحميل سجل العمليات: ${esc(e.message || "")}</p></div>`;
+    refreshIcons();
+  }
+}
+
+function renderActivityPage() {
+  if (!activityListCache.length) {
+    $("activityListWrap").innerHTML = `<div class="empty-state">${icon("history")}<p>لا توجد عمليات مسجّلة بعد.</p></div>`;
+    refreshIcons();
+    return;
+  }
+  $("activityListWrap").innerHTML = `<div class="timeline">${activityListCache.map((a, i) => {
+    const act = a.action || "";
+    const cls = act.includes("حذف") ? "del" : act.includes("تعديل") ? "edit" : (act.includes("إضافة") || act.includes("إنشاء")) ? "add" : "";
+    return `
+    <div class="tl-item ${cls}" style="--i:${Math.min(i, 20)}">
+      <div class="tl-dot">${icon(activityIcon(act))}</div>
+      <div class="tl-body">
+        <strong>${esc(act)}</strong>
+        ${a.details ? `<p>${esc(a.details)}</p>` : ""}
+        <div class="tl-meta">
+          ${a.target_type ? `<span>${icon("tag")}${esc(a.target_type)}</span>` : ""}
+          <span>${icon("user")}${esc(a.admin_email || "-")}</span>
+          <span>${icon("clock")}${getRelativeTime(a.created_at)}</span>
+        </div>
+      </div>
+    </div>`; }).join("")}</div>`;
+  refreshIcons();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkAdminSession();
+});
+
+/* ============================== المشاريع ومعلومات الشركة ============================== */
+let managedProjects = [];
+let managedProjectEditingId = null;
+let mpMediaInstance = null;
+function getMpMedia() { if (!mpMediaInstance && $("mpMediaMount")) mpMediaInstance = ProjectMedia.create($("mpMediaMount"), { client: sb, bucket: BUCKET_NAME, toast }); return mpMediaInstance; }
+const listValue = (value) => Array.isArray(value) ? value : (typeof value === "string" ? value.split("\n").map(v => v.trim()).filter(Boolean) : []);
+const setField = (id, value) => { const el = $(id); if (el) el.value = value ?? ""; };
+const setChecked = (id, value) => { const el = $(id); if (el) el.checked = value !== false; };
+
+async function loadManagedProjects() {
+  const { data, error } = await sb.from("site_projects").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true });
+  if (error) { managedProjects = []; $("managedProjectsTable").innerHTML = `<tr><td colspan="5">تعذر تحميل المشاريع. نفّذ ملف database/supabase/admin-content.sql أولاً.</td></tr>`; return; }
+  managedProjects = data || [];
+  getMpMedia() && !managedProjectEditingId && mpMediaInstance.load({});
+  renderManagedProjects();
+}
+function renderManagedProjects() {
+  const q = ($("managedProjectSearch")?.value || "").trim().toLowerCase();
+  const status = $("managedProjectStatusFilter")?.value || "";
+  const rows = managedProjects.filter(p => (!q || `${p.title} ${p.location || ""} ${p.city || ""}`.toLowerCase().includes(q)) && (!status || p.status === status));
+  const body = $("managedProjectsTable"); if (!body) return;
+  body.innerHTML = rows.length ? rows.map(p => `<tr><td data-label="المشروع"><strong>${esc(p.title)}</strong></td><td data-label="الموقع">${esc(p.location || p.city || "—")}</td><td data-label="الحالة">${esc(p.status || "—")}</td><td data-label="الظهور">${p.available ? "ظاهر" : "مخفي"}</td><td data-label="إجراءات"><button class="small-btn" onclick="editManagedProject(${Number(p.id)})">${icon("pencil")}</button> <button class="small-btn danger" onclick="deleteManagedProject(${Number(p.id)})">${icon("trash-2")}</button></td></tr>`).join("") : `<tr><td colspan="5">لا توجد مشاريع محفوظة.</td></tr>`;
+  refreshIcons();
+}
+function resetManagedProjectForm() {
+  managedProjectEditingId = null; $("managedProjectForm")?.reset(); setChecked("mpAvailable", true); setField("mpFloors", 0); setField("mpSortOrder", 0); setField("managedProjectId", ""); getMpMedia()?.load({}); if ($("managedProjectFormTitle")) $("managedProjectFormTitle").textContent = "إضافة مشروع";
+}
+function editManagedProject(id) {
+  const p = managedProjects.find(x => Number(x.id) === Number(id)); if (!p) return;
+  managedProjectEditingId = p.id; setField("managedProjectId", p.id); setField("managedProjectFormTitle", "تعديل مشروع"); if ($("managedProjectFormTitle")) $("managedProjectFormTitle").textContent = "تعديل مشروع";
+  const projectImages = listValue(p.image_urls); if (!projectImages.length && p.image_url) projectImages.push(p.image_url);
+  setField("mpTitle", p.title); setField("mpCity", p.city); setField("mpLocation", p.location); setField("mpStatus", p.status); setField("mpType", p.type); setField("mpLandArea", p.land_area); setField("mpApartmentAreas", p.apartment_areas); setField("mpDirections", p.directions); setField("mpFloors", p.floors); setField("mpDelivery", p.delivery); setField("mpPrice", p.price); setField("mpPayment", p.payment); setField("mpFeatures", listValue(p.features).join("\n")); setField("mpLegal", p.legal); setField("mpTeam", p.team); setField("mpCompanyLocation", p.company_location); getMpMedia()?.load({ images: projectImages, videos: listValue(p.video_urls), map: p.map_url || "" }); setField("mpSortOrder", p.sort_order); setChecked("mpAvailable", p.available); $("managedProjectForm")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function saveManagedProject(event) {
+  event.preventDefault();
+  const pm = getMpMedia();
+  const problem = pm.validate(); if (problem) return toast(problem, "error");
+  const submitBtn = event.submitter || document.querySelector("#managedProjectForm button[type=submit]"); const oldLabel = submitBtn?.textContent;
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "جارٍ رفع الوسائط..."; }
+  let media;
+  try { media = await pm.resolve((d, t) => { if (submitBtn) submitBtn.textContent = `جارٍ رفع الصور ${d}/${t}...`; }); }
+  catch (e) { if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldLabel; } return toast("تعذر رفع إحدى الصور. تأكد من صلاحيات Storage.", "error"); }
+  const imageUrls = media.image_urls;
+  const payload = { title: $("mpTitle").value.trim(), city: $("mpCity").value.trim(), location: $("mpLocation").value.trim(), status: $("mpStatus").value.trim(), type: $("mpType").value.trim(), land_area: $("mpLandArea").value.trim(), apartment_areas: $("mpApartmentAreas").value.trim(), directions: $("mpDirections").value.trim(), floors: Number($("mpFloors").value || 0), delivery: $("mpDelivery").value.trim(), price: $("mpPrice").value.trim(), payment: $("mpPayment").value.trim(), features: $("mpFeatures").value.split("\n").map(v => v.trim()).filter(Boolean), legal: $("mpLegal").value.trim(), team: $("mpTeam").value.trim(), company_location: $("mpCompanyLocation").value.trim(), image_url: imageUrls[0] || null, image_urls: imageUrls, video_urls: media.video_urls, map_url: media.map_url, sort_order: Number($("mpSortOrder").value || 0), available: $("mpAvailable").checked };
+  const run = (pl) => managedProjectEditingId ? sb.from("site_projects").update(pl).eq("id", managedProjectEditingId) : sb.from("site_projects").insert(pl);
+  let { error } = await run(payload); let mediaColsMissing = false;
+  if (error && /video_urls|map_url/i.test(error.message || "")) { mediaColsMissing = true; const lite = { ...payload }; delete lite.video_urls; delete lite.map_url; ({ error } = await run(lite)); }
+  if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldLabel; }
+  if (error) return toast("تعذر حفظ المشروع. تأكد من تنفيذ ملف SQL.", "error");
+  if (mediaColsMissing) toast("حُفظت الصور، لكن الفيديو والخريطة يحتاجان تنفيذ project-media.sql أولاً.", "error");
+  await logActivity(managedProjectEditingId ? "تعديل مشروع" : "إضافة مشروع", "site_projects", managedProjectEditingId, payload.title); toast("تم حفظ المشروع بنجاح."); resetManagedProjectForm(); loadManagedProjects();
+}
+async function deleteManagedProject(id) {
+  if (!confirm("هل تريد حذف هذا المشروع؟")) return;
+  const { error } = await sb.from("site_projects").delete().eq("id", id); if (error) return toast("تعذر حذف المشروع.", "error");
+  await logActivity("حذف مشروع", "site_projects", id, ""); toast("تم حذف المشروع."); loadManagedProjects();
+}
+
+async function loadCompanySettings() {
+  const { data, error } = await sb.from("site_settings").select("*").eq("id", "company").maybeSingle();
+  if (error) return toast("تعذر تحميل معلومات الشركة. نفّذ ملف SQL أولاً.", "error");
+  const x = data || {}; const phones = x.phones || {}; const socials = x.socials || {};
+  setField("csCompanyName", x.company_name); setField("csFounder", x.founder); setField("csFounderRole", x.founder_role); setField("csEstablishedYear", x.established_year); setField("csLaunchDate", x.launch_date); setField("csEmail", x.email); setField("csSales", phones.sales); setField("csWhatsapp", phones.whatsapp); setField("csMarketing", listValue(phones.marketing).join("\n")); setField("csRegions", x.operating_regions); setField("csAddress", x.address); setField("csAbout", x.about); setField("csServices", listValue(x.services).join("\n")); setField("csInstallment", x.installment_plan); setField("csFacebook", socials.facebook); setField("csInstagram", socials.instagram); setField("csYoutube", socials.youtube); setField("csMap", socials.mapLocation);
+}
+async function saveCompanySettings(event) {
+  event.preventDefault();
+  const payload = { id: "company", company_name: $("csCompanyName").value.trim(), founder: $("csFounder").value.trim(), founder_role: $("csFounderRole").value.trim(), established_year: $("csEstablishedYear").value.trim(), launch_date: $("csLaunchDate").value.trim(), email: $("csEmail").value.trim(), phones: { sales: $("csSales").value.trim(), whatsapp: $("csWhatsapp").value.trim(), marketing: $("csMarketing").value.split("\n").map(v => v.trim()).filter(Boolean) }, address: $("csAddress").value.trim(), about: $("csAbout").value.trim(), services: $("csServices").value.split("\n").map(v => v.trim()).filter(Boolean), operating_regions: $("csRegions").value.trim(), installment_plan: $("csInstallment").value.trim(), socials: { facebook: $("csFacebook").value.trim(), instagram: $("csInstagram").value.trim(), youtube: $("csYoutube").value.trim(), mapLocation: $("csMap").value.trim() } };
+  const { error } = await sb.from("site_settings").upsert(payload, { onConflict: "id" }); if (error) return toast("تعذر حفظ معلومات الشركة. تأكد من تنفيذ ملف SQL.", "error");
+  await logActivity("تعديل معلومات الشركة", "site_settings", "company", ""); toast("تم حفظ معلومات الشركة بنجاح.");
+}
+
+</script>
+</body>
+</html>

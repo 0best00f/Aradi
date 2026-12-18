@@ -1,0 +1,77 @@
+/* WhatsApp groups section */
+/* WhatsApp Groups Section */
+.radi-wa-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .radi-wa-grid { gap: 14px; }
+}
+@media (min-width: 1024px) {
+  .radi-wa-grid { max-width: 640px; margin: 0 auto; gap: 14px; }
+}
+.radi-wa-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  border-radius: 1.1rem;
+  padding: 12px;
+  box-shadow: var(--shadow);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+@media (min-width: 640px) {
+  .radi-wa-card { border-radius: 1.25rem; padding: 16px; gap: 10px; }
+}
+@media (hover: hover) {
+  .radi-wa-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-gold);
+    box-shadow: var(--shadow-hover);
+  }
+}
+.radi-wa-card-top { display: flex; align-items: center; justify-content: space-between; }
+.radi-wa-num {
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(135deg, #A68648 0%, #C8A96B 50%, #8A6A2E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.5px;
+}
+.radi-wa-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 0.7rem;
+  background: rgba(37, 211, 102, 0.14);
+  color: #25D366; font-size: 15px; flex-shrink: 0;
+}
+.radi-wa-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.radi-wa-join {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 0.7rem;
+  padding: 9px 8px;
+  font-size: 11px;
+  text-decoration: none;
+  margin-top: auto;
+  white-space: nowrap;
+}
+.radi-wa-join i { font-size: 13px; }
+@media (min-width: 640px) {
+  .radi-wa-num { font-size: 1.6rem; }
+  .radi-wa-icon { width: 38px; height: 38px; border-radius: 0.85rem; font-size: 17px; }
+  .radi-wa-name { font-size: 13.5px; }
+  .radi-wa-join { border-radius: 0.85rem; padding: 10px 12px; font-size: 12px; gap: 8px; }
+  .radi-wa-join i { font-size: 14px; }
+}

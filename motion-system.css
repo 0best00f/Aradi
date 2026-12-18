@@ -1,0 +1,108 @@
+/* =====================================================================
+   Motion Design System — Al-Mohtaseb & Arafa (Al-Radhi)
+   Tokens → scroll (Lenis) → hover/press → overlays → media
+   Everything here is progressive: without JS/GSAP the page is fully visible.
+   ===================================================================== */
+:root {
+  --mo-ease: cubic-bezier(.16, 1, .3, 1);          /* expo-out: calm, premium settle */
+  --mo-spring: cubic-bezier(.34, 1.56, .64, 1);    /* gentle overshoot */
+  --mo-fast: .25s; --mo-base: .5s; --mo-slow: .9s;
+}
+
+/* ---- Lenis required rules ---- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+.lenis.lenis-scrolling iframe { pointer-events: none; }
+
+/* ---- Cards: calmer, deeper lift ---- */
+.app-card, .post-card {
+  transition: transform .7s var(--mo-ease), box-shadow .7s var(--mo-ease), border-color .5s ease;
+}
+@media (hover: hover) {
+  .app-card:hover { transform: translate3d(0, -8px, 0); }
+  .post-card:hover { transform: translate3d(0, -5px, 0); }
+}
+.app-card:active, .post-card:active { transform: translate3d(0, -2px, 0) scale(.992); transition-duration: .2s; }
+
+/* ---- Image treatment: zoom + pointer drift inside the frame ---- */
+.card-img-zoom, .post-media-item {
+  transition: transform 1.1s var(--mo-ease), filter .9s ease;
+  will-change: auto;
+}
+@media (hover: hover) {
+  .media-container:hover .post-media-item,
+  .project-card:hover .card-img-zoom {
+    transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(1.07);
+    transition: transform .6s var(--mo-ease);
+  }
+}
+/* blur-to-sharp while an image is still loading */
+img.img-loading { filter: blur(14px) saturate(.9); transform: scale(1.05); }
+
+/* ---- Buttons: magnetic (desktop) + press + icon micro-interactions ---- */
+.gold-button {
+  translate: var(--mx, 0px) var(--my, 0px);
+  transition: translate .7s var(--mo-spring), transform .3s var(--mo-ease), box-shadow .4s ease, filter .3s ease;
+}
+.gold-button.is-magnet { transition: translate .14s linear, transform .3s var(--mo-ease), box-shadow .4s ease, filter .3s ease; }
+.gold-button i, .nav-item i, .auth-btn i, button i.fa-solid, button i.fa-regular {
+  display: inline-block; transition: transform .5s var(--mo-spring);
+}
+@media (hover: hover) {
+  .gold-button:hover { transform: translate3d(0, -2px, 0); }
+  .gold-button:hover i { transform: translateY(-2px) rotate(-10deg) scale(1.15); }
+  .nav-item:hover i { transform: translateY(-2px) scale(1.14); }
+  .glass-panel:is(button, a):hover { transform: translate3d(0, -2px, 0); }
+}
+.gold-button:active { transform: scale(.965); }
+
+/* ---- Overlays: spring pop-in (individual transform props → never clash with layout transforms) ---- */
+@keyframes moFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes moPop {
+  0%   { opacity: 0; scale: .9; translate: 0 22px; }
+  60%  { opacity: 1; }
+  100% { opacity: 1; scale: 1; translate: 0 0; }
+}
+@keyframes moSheet {
+  0%   { opacity: .6; translate: 0 70px; }
+  100% { opacity: 1; translate: 0 0; }
+}
+#app-modal-overlay:not(.hidden) { animation: moFade .35s ease both; }
+#app-modal-overlay:not(.hidden) #app-modal-card { animation: moPop .75s var(--mo-spring) both; }
+@media (max-width: 639px) {
+  #app-modal-overlay:not(.hidden) #app-modal-card { animation: moSheet .7s var(--mo-ease) both; }
+}
+#app-modal-overlay.is-closing { animation: moFade .24s ease reverse both; pointer-events: none; }
+#app-modal-overlay.is-closing #app-modal-card { animation: none; opacity: .0; scale: .96; translate: 0 14px; transition: all .24s ease; }
+#chat-full-overlay, #authModal { animation: moFade .35s ease backwards; }
+#authModal > *, #chat-full-overlay > * { animation: moPop .7s var(--mo-spring) backwards; }
+/* dropdown-style surfaces: fade + scale */
+[role="menu"], [role="listbox"], .dropdown-menu, .popover { animation: moPop .35s var(--mo-ease) backwards; transform-origin: top center; }
+
+/* ---- Hero pre-state is set by JS (behind the intro screen) so there is never a flash ---- */
+.hero-gold-title { display: inline-block; }
+
+/* ---- Reduce motion: instant, still beautiful ---- */
+@media (prefers-reduced-motion: reduce) {
+  .app-card, .post-card, .card-img-zoom, .post-media-item, .gold-button { transition: none !important; }
+  #app-modal-overlay, #app-modal-overlay *, #chat-full-overlay, #chat-full-overlay *, #authModal, #authModal * { animation: none !important; }
+  img.img-loading { filter: none; transform: none; }
+}
+
+
+/* ---- Bottom navigation: smooth slide, safe-area aware, never covers the footer ---- */
+@media (max-width: 1023px) {
+  /* !important: Tailwind's py-10 (injected at runtime, after this file) would otherwise win */
+  footer { padding-bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px)) !important; }
+  .bottom-nav { bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+}
+.bottom-nav {
+  transition: transform .65s var(--mo-ease), opacity .4s ease, box-shadow .4s ease;
+}
+.bottom-nav.nav-hidden {
+  transform: translate(-50%, calc(100% + 2.5rem));
+  opacity: 0;
+  pointer-events: none;
+}

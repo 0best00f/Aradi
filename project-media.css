@@ -1,0 +1,74 @@
+/* مدير وسائط المشروع: صور + فيديو YouTube + رابط خريطة (مشترك بين الموقع ولوحة الإدارة) */
+.pm{--pm-accent:#b8903f;--pm-line:rgba(127,127,127,.32);--pm-soft:rgba(127,127,127,.09);display:grid;gap:18px;text-align:right;font-family:inherit}
+.pm *{box-sizing:border-box}
+.pm-sec{border:1px solid var(--pm-line);border-radius:18px;padding:14px;background:var(--pm-soft)}
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-weight:800;font-size:13px}
+.pm-count{font-size:11px;opacity:.7;font-weight:700}
+.pm-drop{border:2px dashed var(--pm-line);border-radius:16px;padding:18px 12px;text-align:center;display:grid;gap:8px;justify-items:center;transition:.2s;font-size:12px;font-weight:700}
+.pm-drop.over{border-color:var(--pm-accent);background:rgba(184,144,63,.12)}
+.pm-drop small{opacity:.65;font-weight:600}
+.pm-big{font-size:26px;line-height:1}
+.pm button{font-family:inherit;cursor:pointer}
+.pm-btn{border:1px solid var(--pm-line);background:transparent;color:inherit;border-radius:12px;padding:9px 14px;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.pm-btn.pm-primary{background:linear-gradient(135deg,#c9a45c,#a8832f);border-color:transparent;color:#1b1405}
+.pm-btn:disabled{opacity:.5;cursor:not-allowed}
+.pm-row{display:flex;gap:8px;margin-top:10px}
+.pm input[type=text],.pm input[type=url],.pm input:not([type]){flex:1;min-width:0;width:100%;background:var(--pm-soft);border:1px solid var(--pm-line);color:inherit;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;direction:ltr;text-align:left}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}
+.pm-tile{border:1px solid var(--pm-line);border-radius:14px;overflow:hidden;background:var(--pm-soft);display:flex;flex-direction:column}
+.pm-tile.drag{opacity:.4}
+.pm-tile.target{outline:2px solid var(--pm-accent)}
+.pm-thumb{position:relative;aspect-ratio:4/3;background:#0003;cursor:zoom-in;border:0;padding:0;display:block;width:100%}
+.pm-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pm-badge{position:absolute;top:6px;right:6px;background:var(--pm-accent);color:#1b1405;border-radius:999px;font-size:10px;font-weight:900;padding:2px 8px}
+.pm-badge.pm-new{right:auto;left:6px;background:#10b981;color:#fff}
+.pm-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:26px;background:rgba(0,0,0,.28)}
+.pm-acts{display:flex;justify-content:space-between;gap:2px;padding:4px}
+.pm-acts button{flex:1;min-height:34px;border:0;background:transparent;color:inherit;border-radius:8px;font-size:15px;font-weight:800}
+.pm-acts button:hover{background:var(--pm-soft)}
+.pm-acts .pm-del{color:#ef4444}
+.pm-acts .pm-on{color:var(--pm-accent)}
+.pm-msg{font-size:11px;font-weight:700;margin-top:6px}
+.pm-msg.bad{color:#ef4444}.pm-msg.ok{color:#10b981}
+.pm-empty{grid-column:1/-1;text-align:center;font-size:12px;opacity:.6;padding:10px;font-weight:700}
+/* المحرر */
+.pm-ed,.pm-lb{position:fixed;inset:0;z-index:100000;background:#0b1320;color:#eef2f9;display:flex;flex-direction:column;font-family:inherit;direction:rtl}
+.pm-ed *{box-sizing:border-box}
+.pm-ed-top,.pm-ed-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#101a2b}
+.pm-ed-top b{font-size:14px}
+.pm-ed-stage{flex:1;min-height:0;position:relative;background:#05090f}
+.pm-ed-stage img{display:block;max-width:100%}
+.pm-ed .cropper-canvas img,.pm-ed .cropper-view-box img{filter:var(--pm-f,none)}
+.pm-ed-tools{background:#101a2b;padding:8px 12px;display:grid;gap:8px;max-height:38vh;overflow:auto}
+.pm-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pm-chip,.pm-tool{flex:none;border:1px solid #2b3a55;background:#16233a;color:#eef2f9;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;min-height:38px;cursor:pointer;font-family:inherit}
+.pm-chip.on{background:#c9a45c;color:#1b1405;border-color:#c9a45c}
+.pm-sl{display:grid;grid-template-columns:64px 1fr 40px;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.pm-sl input{width:100%;accent-color:#c9a45c;direction:ltr;padding:0;background:none;border:0}
+.pm-sl em{font-style:normal;text-align:left;opacity:.7;direction:ltr}
+.pm-ed-foot .pm-btn{color:#eef2f9;border-color:#2b3a55}
+.pm-ed-foot .pm-btn.pm-primary{color:#1b1405}
+.pm-lb{background:rgba(5,9,15,.96);align-items:center;justify-content:center}
+.pm-lb-body{width:min(92vw,980px);height:min(78vh,700px);display:grid;place-items:center}
+.pm-lb-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.pm-lb-body iframe{width:100%;aspect-ratio:16/9;max-height:100%;border:0;border-radius:12px;background:#000}
+.pm-lb button{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.pm-lb .x{top:14px;left:14px}.pm-lb .p{right:14px;top:50%}.pm-lb .n{left:14px;top:50%}
+/* معرض المشروع في الموقع العام */
+.proj-gal{position:relative;height:100%;width:100%;background:#0b1623}
+.proj-slider{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.proj-slider::-webkit-scrollbar{display:none}
+.proj-slide{flex:0 0 100%;height:100%;scroll-snap-align:center;position:relative;display:block;border:0;padding:0;background:transparent}
+.proj-slide img{width:100%;height:100%;display:block;object-fit:cover}
+.proj-gal.contain .proj-slide img{object-fit:contain}
+.proj-slide iframe{width:100%;height:100%;border:0;background:#000}
+.proj-play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.3)}
+.proj-play span{width:58px;height:58px;border-radius:50%;background:rgba(220,38,38,.92);display:grid;place-items:center;color:#fff;font-size:22px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.proj-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:16px;display:grid;place-items:center;backdrop-filter:blur(6px);cursor:pointer;z-index:3}
+.proj-nav.prev{right:8px}.proj-nav.next{left:8px}
+.proj-dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px;z-index:3;pointer-events:none}
+.proj-dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.5);transition:.25s}
+.proj-dots i.on{width:18px;background:#e0c486}
+.proj-counter{position:absolute;bottom:8px;left:8px;z-index:3;background:rgba(0,0,0,.62);color:#fff;border-radius:99px;padding:3px 9px;font-size:10px;font-weight:900;pointer-events:none}
+.proj-map-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(200,169,107,.55);color:#8a6a2e;background:rgba(200,169,107,.12);border-radius:12px;padding:9px 14px;font-size:12px;font-weight:900;text-decoration:none}
+[data-theme="dark"] .proj-map-btn{color:#e0c486}

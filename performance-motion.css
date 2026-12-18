@@ -1,0 +1,164 @@
+/* =====================================================================
+   Performance + scroll motion layer (loaded last — intentionally overrides)
+   Goals: buttery scrolling on phones, no layer explosions, elegant reveals.
+   ===================================================================== */
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-soft: cubic-bezier(.22, .8, .2, 1);
+}
+
+/* ---- Scrolling foundation ---- */
+html {
+  scroll-behavior: auto;       /* Lenis drives smoothing; native smooth would fight it */
+  scroll-padding-top: 6.5rem;
+  overflow-x: hidden;          /* one scroll container only (viewport) */
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body { overflow-x: visible; -webkit-font-smoothing: antialiased; }
+@supports (overflow: clip) { html { overflow-x: clip; } }
+
+/* inner scrollers must not drag the page behind them */
+#chat-full-body, #app-modal-card, .app-modal, .ai-cards-scroll, .comments-list { overscroll-behavior: contain; }
+
+/* ---- Remove the heaviest repaint sources ---- */
+.architectural-grid { animation: none; will-change: auto; }          /* endless background-position repaint */
+main .glass-panel,
+.app-card,
+.post-card,
+.search-shell {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;                                              /* blur on dozens of cards = scroll jank */
+}
+main .glass-panel { background: var(--card-bg); }
+.app-card { will-change: auto; }
+@media (hover: hover) { .app-card:hover, .post-card:hover { will-change: transform; } }
+
+
+/* page sections: fade only (no persistent transform/layer) */
+.view-section { will-change: auto; animation: viewIn .35s var(--ease-soft) both; }
+@keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* progress bar on the compositor (transform instead of width) */
+#scroll-progress { width: 100%; transform: scaleX(0); transform-origin: left center; transition: transform .12s linear; will-change: transform; }
+
+/* hero carousel ring: animated conic gradient + filter was repainting every frame */
+.radi-hero-frame::before { filter: none; }
+.radi-paused::before, .radi-paused::after { animation-play-state: paused !important; }
+.fx-paused, .fx-paused * { animation-play-state: paused !important; }
+
+/* ---- Tactile feedback ---- */
+.gold-button, .nav-item, .ai-chip-btn, .modal-btn { transition: transform .25s var(--ease-out), box-shadow .25s ease, filter .25s ease; }
+.gold-button:active, .ai-chip-btn:active, .modal-btn:active { transform: scale(.97); }
+.nav-item:active { transform: scale(.94); }
+img { -webkit-user-drag: none; }
+
+/* ---- Respect user preference ---- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-drone-bg, .hero-logo-standalone, .architecture-line, .premium-pulse-dot,
+  .radi-hero-frame::before, .radi-hero-frame::after, .view-section { animation: none !important; }
+}
+
+
+/* =====================================================================
+   ART-DIRECTED MOTION — one continuous canvas instead of separate blocks
+   ===================================================================== */
+
+/* ---- 1) Ambient gold/navy light that drifts as you scroll (compositor only) ---- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -25% -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 32% at 82% 14%, color-mix(in srgb, var(--gold) 20%, transparent), transparent 70%),
+    radial-gradient(38% 30% at 12% 62%, rgba(40, 90, 160, .14), transparent 70%),
+    radial-gradient(34% 28% at 70% 100%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 70%);
+  will-change: transform;
+}
+@supports (animation-timeline: scroll()) {
+  body::before { animation: ambientDrift linear both; animation-timeline: scroll(root); }
+  @keyframes ambientDrift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(-4%, -9%, 0) scale(1.08); }
+    to   { transform: translate3d(3%, -18%, 0) scale(1.14); }
+  }
+}
+
+/* ---- 3) Cross-view transition (View Transitions API) ---- */
+html[data-vt] .view-section { animation: none; }
+.bottom-nav { view-transition-name: bottom-nav; }
+.desktop-header { view-transition-name: desktop-header; }
+#mobile-toolbar { view-transition-name: mobile-toolbar; }
+#scroll-progress { view-transition-name: scroll-progress; }
+::view-transition-group(root) { animation-duration: .7s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+::view-transition-old(root) { animation: vtOut .42s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vtIn .75s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes vtOut { to { opacity: 0; transform: translate3d(0, -14px, 0) scale(.985); filter: blur(6px); } }
+@keyframes vtIn  { from { opacity: 0; transform: translate3d(0, 26px, 0) scale(1.012); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+::view-transition-group(bottom-nav), ::view-transition-group(desktop-header),
+::view-transition-group(mobile-toolbar), ::view-transition-group(scroll-progress) { animation-duration: 0s; }
+
+/* ---- 4) Luxury carousel dots: liquid gold pill + live progress ---- */
+.radi-hero-dots {
+  left: 50%; right: auto; width: max-content; max-width: 90%;
+  transform: translateX(-50%);
+  gap: 8px; padding: 7px 13px; border-radius: 999px;
+  background: rgba(8, 16, 28, .32);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.radi-hero-dot {
+  position: relative; overflow: hidden;
+  width: 7px; height: 7px; border-radius: 999px;
+  background: rgba(255, 255, 255, .5); box-shadow: none; opacity: .85;
+  transition: width .6s cubic-bezier(.34, 1.56, .64, 1), background .4s ease, opacity .4s ease, transform .35s var(--ease-out), box-shadow .5s ease;
+  animation: dotIn .7s var(--ease-out) both;
+}
+.radi-hero-dot:hover { opacity: 1; transform: scale(1.35); background: rgba(255, 255, 255, .85); }
+.radi-hero-dot.active {
+  width: 30px; opacity: 1;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, .28));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 70%, transparent);
+}
+.radi-hero-dot.active::after {                     /* progress fill = autoplay timer (4.5s) */
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold-strong, var(--gold)), var(--gold-soft, var(--gold)));
+  transform-origin: right center; transform: scaleX(0);
+  animation: dotFill 4.5s linear forwards;
+}
+.radi-paused .radi-hero-dot.active::after { animation-play-state: paused; }
+@keyframes dotFill { to { transform: scaleX(1); } }
+@keyframes dotIn { from { opacity: 0; transform: translateY(10px) scale(.4); } to { opacity: .85; transform: none; } }
+.radi-hero-dot:nth-child(2) { animation-delay: .06s; } .radi-hero-dot:nth-child(3) { animation-delay: .12s; }
+.radi-hero-dot:nth-child(4) { animation-delay: .18s; } .radi-hero-dot:nth-child(5) { animation-delay: .24s; }
+.radi-hero-dot:nth-child(6) { animation-delay: .30s; } .radi-hero-dot:nth-child(7) { animation-delay: .36s; }
+.radi-hero-dot:nth-child(n+8) { animation-delay: .42s; }
+
+/* ---- 5) Navigation dot + pulse ripple ---- */
+.nav-item { position: relative; }
+.nav-item::after {
+  content: ""; position: absolute; bottom: 2px; left: 50%;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 10px var(--gold);
+  transform: translateX(-50%) scale(0); opacity: 0;
+  transition: transform .6s cubic-bezier(.34, 1.56, .64, 1), opacity .3s ease;
+}
+.nav-item.active::after { transform: translateX(-50%) scale(1); opacity: 1; }
+.premium-pulse-dot { position: relative; }
+.premium-pulse-dot::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 1px solid var(--gold); opacity: 0;
+  animation: dotRipple 2.8s var(--ease-out) infinite;
+}
+@keyframes dotRipple { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(2.4); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none !important; }
+  .radi-hero-dot, .radi-hero-dot.active::after, .premium-pulse-dot::after { animation: none !important; }
+  .radi-hero-dot.active::after { transform: scaleX(1); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}

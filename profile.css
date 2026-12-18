@@ -1,0 +1,69 @@
+/* Profile / digital presence section */
+/* Profile / Digital Presence Section */
+.radi-profile-section {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.radi-profile-section.radi-in-view { opacity: 1; transform: translateY(0); }
+.radi-profile-card {
+  border-radius: 1.5rem;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+@media (min-width: 768px) {
+  .radi-profile-card { flex-direction: row; align-items: center; padding: 24px; gap: 32px; }
+}
+.radi-profile-media {
+  flex: 0 0 auto;
+  width: 100%;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.28), 0 4px 10px rgba(15, 23, 42, 0.1);
+}
+[data-theme="dark"] .radi-profile-media {
+  box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+@media (min-width: 768px) {
+  .radi-profile-media { width: 42%; max-width: 380px; }
+}
+.radi-profile-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: linear-gradient(135deg, rgba(11, 31, 51, 0.05), rgba(166, 134, 72, 0.08));
+}
+[data-theme="dark"] .radi-profile-img {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(200, 169, 107, 0.06));
+}
+.radi-profile-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.radi-profile-person {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.radi-profile-person-name {
+  font-size: 15px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #A68648 0%, #C8A96B 50%, #8A6A2E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.radi-profile-person-role {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}

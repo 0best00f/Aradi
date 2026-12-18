@@ -1,0 +1,123 @@
+/* Hero carousel */
+/* ===== Radi Hero Carousel ===== */
+.radi-hero-frame {
+  position: relative;
+  padding: 2px;
+  border-radius: 26px;
+  margin: 0 0 18px;
+  transform: translateY(-3px);
+  background: transparent;
+  box-shadow: 0 16px 32px rgba(25,27,29,.16), 0 5px 12px rgba(25,27,29,.10);
+  isolation: isolate;
+}
+.radi-hero-frame::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 27.5px;
+  padding: 1.5px;
+  background: conic-gradient(from var(--radi-angle,0deg),
+    var(--gold-strong) 0deg,
+    var(--gold) 90deg,
+    #fbe9c6 150deg,
+    var(--gold-soft) 200deg,
+    var(--gold) 270deg,
+    var(--gold-strong) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 4px rgba(201,164,92,.35));
+  pointer-events: none;
+  animation: radiSpin 7s linear infinite;
+  z-index: 2;
+}
+.radi-hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 27.5px;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.6) 48%, rgba(255,255,255,0) 62%);
+  background-size: 260% 100%;
+  mix-blend-mode: overlay;
+  opacity: .5;
+  pointer-events: none;
+  animation: radiShine 4.5s ease-in-out infinite;
+  z-index: 3;
+}
+@property --radi-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes radiSpin { to { --radi-angle: 360deg; } }
+@keyframes radiShine { 0% { background-position: 160% 0; } 60%,100% { background-position: -60% 0; } }
+
+.radi-hero-carousel {
+  position: relative;
+  direction: ltr;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--bg-secondary);
+  box-shadow: 0 1px 0 rgba(255,255,255,.4) inset;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.radi-hero-viewport {
+  position: relative;
+  width: 100%;
+  height: clamp(170px, 32vw, 360px);
+  overflow: hidden;
+  border-radius: 24px;
+}
+.radi-hero-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  height: 100%;
+  will-change: transform;
+  transition: transform .55s cubic-bezier(.22,.61,.36,1);
+}
+.radi-hero-track.radi-no-transition { transition: none; }
+.radi-hero-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  position: relative;
+}
+.radi-hero-slide img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  draggable: false;
+}
+.radi-hero-slide.radi-hero-fallback {
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+}
+.radi-hero-slide.radi-hero-fallback img { opacity: 0; }
+.radi-hero-dots {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  z-index: 3;
+}
+.radi-hero-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: rgba(255,255,255,.55);
+  box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  cursor: pointer;
+  transition: width .3s ease, background .3s ease, opacity .3s ease;
+}
+.radi-hero-dot.active {
+  width: 22px;
+  border-radius: 5px;
+  background: var(--gold);
+}
