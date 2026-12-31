@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموقع مغلق حالياً</title>
+    <!-- خط Cairo العربي من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0a0a0c',
+                        crimson: '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* إعدادات عامة */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #16090b 0%, #0a0a0c 50%, #050507 100%);
+            color: #e5e7eb;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* طبقة التظليل المحيطي (Vignette) */
+        .vignette-overlay {
+            background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.85) 100%);
+        }
+
+        /* هالات الإضاءة الخلفية المتحركة ببطء */
+        @keyframes orbFloatA {
+            0%, 100% { transform: translate(-50%, 0) scale(1); opacity: 0.22; }
+            50% { transform: translate(-45%, -25px) scale(1.15); opacity: 0.36; }
+        }
+        @keyframes orbFloatB {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.14; }
+            50% { transform: translate(-30px, 25px) scale(1.12); opacity: 0.26; }
+        }
+        .orb-a { animation: orbFloatA 12s ease-in-out infinite; }
+        .orb-b { animation: orbFloatB 15s ease-in-out infinite; }
+
+        /* البطاقة الزجاجية الرئيسية (Glassmorphism) */
+        .glass-card {
+            background: rgba(16, 16, 20, 0.78);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow:
+                0 30px 70px -15px rgba(0, 0, 0, 0.85),
+                0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+                0 0 45px -12px rgba(239, 68, 68, 0.14);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* إضاءة تتبع حركة المؤشر / اللمس (Spotlight Effect) */
+        .spotlight-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(
+                380px circle at var(--mouse-x, 50%) var(--mouse-y, 20%),
+                rgba(239, 68, 68, 0.14),
+                transparent 48%
+            );
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 1;
+        }
+        .glass-card:hover .spotlight-layer {
+            opacity: 1;
+        }
+
+        /* زوايا تقنية خفيفة (HUD Corners) */
+        .hud-corner {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border-color: rgba(239, 68, 68, 0.55);
+            pointer-events: none;
+            z-index: 25;
+        }
+        .hud-tl { top: 0; left: 0; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 26px; }
+        .hud-tr { top: 0; right: 0; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 26px; }
+        .hud-bl { bottom: 0; left: 0; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 26px; }
+        .hud-br { bottom: 0; right: 0; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 26px; }
+
+        /* شعاع المسح الضوئي العلوي الخفيف */
+        @keyframes scanBeamX {
+            0% { transform: translateX(120%); }
+            100% { transform: translateX(-120%); }
+        }
+        .top-beam {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(239, 68, 68, 0.12);
+            overflow: hidden;
+            z-index: 20;
+        }
+        .top-beam::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 55%;
+            background: linear-gradient(90deg, transparent, #ef4444, #fca5a5, #ef4444, transparent);
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+            animation: scanBeamX 4.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* حلقات الرادار المتقطعة الدوارة */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        .radar-ring-outer { animation: spinSlow 24s linear infinite; }
+        .radar-ring-inner { animation: spinReverse 16s linear infinite; }
+
+        /* نبض أيقونة التحذير المثمنة */
+        @keyframes shieldPulse {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.55));
+            }
+            50% {
+                transform: scale(1.06);
+                filter: drop-shadow(0 0 22px rgba(239, 68, 68, 0.95));
+            }
+        }
+        .animate-shield { animation: shieldPulse 2.8s ease-in-out infinite; }
+
+        /* توهج ولمعان العنوان الرئيسي */
+        @keyframes titleShimmer {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+        .title-gradient {
+            background: linear-gradient(
+                110deg,
+                #ffffff 20%,
+                #fca5a5 45%,
+                #ef4444 55%,
+                #ffffff 80%
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleShimmer 6.5s linear infinite;
+            filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.25));
+        }
+
+        /* وميض نقطة الحالة */
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+        .dot-pulse { animation: pulseDot 1.6s ease-in-out infinite; }
+
+        /* خط فاصل معدني متدرج */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        }
+
+        /* حركات الدخول المتدرجة والناعمة (Fade & Slide Up) */
+        @keyframes entranceUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .stagger {
+            opacity: 0;
+            animation: entranceUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .d-1 { animation-delay: 0.08s; }
+        .d-2 { animation-delay: 0.16s; }
+        .d-3 { animation-delay: 0.24s; }
+        .d-4 { animation-delay: 0.32s; }
+        .d-5 { animation-delay: 0.40s; }
+        .d-6 { animation-delay: 0.48s; }
+        .d-7 { animation-delay: 0.56s; }
+
+        /* إشعار Toast العائم */
+        #toast {
+            transform: translate(-50%, 24px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+        #toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 relative selection:bg-red-500/30 selection:text-white">
+
+    <!-- خلفية Canvas تفاعلية تحتوي على شبكة جزيئات هندسية -->
+    <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- هالات إضاءة محيطية (Ambient Glow) + طبقة Vignette -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute top-[-10%] left-1/2 w-[540px] h-[400px] rounded-full bg-red-600/20 blur-[130px] orb-a"></div>
+        <div class="absolute bottom-[-16%] right-[10%] w-[400px] h-[400px] rounded-full bg-red-800/15 blur-[120px] orb-b"></div>
+        <div class="absolute inset-0 vignette-overlay"></div>
+    </div>
+
+    <!-- البطاقة الزجاجية الرئيسية -->
+    <main id="statusCard" class="glass-card rounded-[26px] w-full max-w-[500px] z-10 stagger d-1">
+        <!-- زوايا تقنية خفيفة (HUD Corners) -->
+        <span class="hud-corner hud-tl" aria-hidden="true"></span>
+        <span class="hud-corner hud-tr" aria-hidden="true"></span>
+        <span class="hud-corner hud-bl" aria-hidden="true"></span>
+        <span class="hud-corner hud-br" aria-hidden="true"></span>
+        <!-- شعاع المسح الضوئي العلوي -->
+        <div class="top-beam"></div>
+        <!-- إضاءة تتبع حركة المؤشر -->
+        <div class="spotlight-layer"></div>
+
+        <!-- المحتوى الداخلي للبطاقة -->
+        <div class="relative z-10 p-6 sm:p-8">
+
+            <!-- 1. الشريط العلوي الأنيق -->
+            <header class="flex items-center justify-between gap-3 pb-4 mb-7 border-b border-white/[0.06] stagger d-2">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+                    </span>
+                    <span class="text-xs sm:text-[13px] font-semibold text-red-400">
+                        متوقف مؤقتاً
+                    </span>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold text-red-400 bg-red-500/10 border border-red-500/25">
+                    تحذير رسمي
+                </span>
+            </header>
+
+            <!-- 2، 3، 4. أيقونة الرادار + العنوان الرئيسي + العنوان الفرعي -->
+            <section class="text-center mb-7">
+                <!-- أيقونة تحذير مثمنة حمراء متوهجة محاطة بحلقات رادار دوارة -->
+                <div class="relative inline-flex items-center justify-center w-28 h-28 mb-4 stagger d-2">
+                    <!-- حلقة خارجية متقطعة -->
+                    <svg class="absolute inset-0 w-full h-full text-red-500/25 radar-ring-outer" viewBox="0 0 120 120" aria-hidden="true">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="6 8" />
+                    </svg>
+                    <!-- حلقة داخلية متقطعة -->
+                    <svg class="absolute inset-3 w-[88px] h-[88px] text-red-500/40 radar-ring-inner" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="14 10" />
+                    </svg>
+                    <!-- أيقونة التحذير المثمنة -->
+                    <div class="relative z-10 w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center shadow-[0_0_25px_rgba(239,68,68,0.2)] animate-shield">
+                        <svg class="w-9 h-9 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- العنوان الرئيسي -->
+                <h1 class="text-3xl sm:text-[34px] font-extrabold leading-tight tracking-tight mb-2.5 title-gradient stagger d-3">
+                    الموقع مغلق حالياً
+                </h1>
+
+                <!-- العنوان الفرعي -->
+                <p class="text-sm sm:text-base font-medium text-gray-300 stagger d-4">
+                    الموقع غير متاح حالياً
+                </p>
+            </section>
+
+            <!-- 5. صندوق التنبيه الزجاجي -->
+            <section class="bg-white/[0.025] border border-red-500/20 rounded-2xl p-5 mb-6 shadow-[inset_0_0_24px_rgba(239,68,68,0.04)] stagger d-5">
+                <div class="flex items-center gap-2.5 mb-3">
+                    <svg class="w-5 h-5 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <h2 class="text-sm sm:text-[15px] font-bold text-white">
+                        تنبيه هام للزوار
+                    </h2>
+                </div>
+                <div class="space-y-3 text-xs sm:text-[13.5px] leading-relaxed text-gray-300/95">
+                    <p>
+                        تم تعليق الموقع الإلكتروني وإيقاف الوصول إلى جميع صفحاته وخدماته مؤقتاً، نتيجة ظروف استثنائية وغير متوقعة.
+                    </p>
+                    <p class="text-gray-400">
+                        سيتم الإعلان عن استئناف العمل عند إعادة تشغيل الموقع.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 6. شريط حالة بسيط وواضح -->
+            <div class="flex items-center justify-between px-1 mb-6 stagger d-6">
+                <span class="text-sm font-medium text-gray-400">حالة الموقع</span>
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/30 shadow-[0_0_16px_rgba(239,68,68,0.14)]">
+                    <span class="w-2 h-2 rounded-full bg-red-500 dot-pulse"></span>
+                    متوقف مؤقتاً
+                </span>
+            </div>
+
+            <!-- خط فاصل -->
+            <div class="divider mb-5 stagger d-6"></div>
+
+            <!-- 7. جملة "يرجى المحاولة لاحقاً" + زر تحديث الحالة -->
+            <div class="flex flex-col items-center gap-4 mb-6 stagger d-7">
+                <p class="text-xs sm:text-[13px] font-medium text-gray-400">
+                    يرجى المحاولة لاحقاً.
+                </p>
+                <button id="refreshBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-100 bg-white/[0.05] hover:bg-white/[0.1] active:scale-[0.97] border border-white/[0.12] hover:border-red-500/45 shadow-lg transition-all cursor-pointer">
+                    <svg id="refreshIcon" class="w-4 h-4 text-red-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                    </svg>
+                    <span id="refreshText">تحديث الحالة</span>
+                </button>
+            </div>
+
+            <!-- 8. العلامة الصغيرة في الأسفل -->
+            <footer class="text-center stagger d-7">
+                <span class="inline-block text-[10px] font-semibold tracking-[0.28em] text-gray-500 hover:text-red-400 transition-colors uppercase select-none">
+                    BEST OF
+                </span>
+            </footer>
+        </div>
+    </main>
+
+    <!-- إشعار Toast العائم -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#141418]/95 backdrop-blur-md border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.75)] text-xs sm:text-sm font-medium text-gray-100 whitespace-nowrap">
+        <span class="w-2 h-2 rounded-full bg-red-500 shrink-0 dot-pulse"></span>
+        <span>الموقع لا يزال مغلقاً حالياً.</span>
+    </div>
+
+    <script>
+        /* =========================================================
+         * 1. خلفية Canvas تفاعلية (شبكة جزيئات هندسية مترابطة)
+         * ========================================================= */
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, nodes = [];
+        const pointer = { x: -999, y: -999, radius: 135 };
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initNodes();
+        }
+
+        function initNodes() {
+            nodes = [];
+            const count = window.innerWidth < 640 ? 32 : 55;
+            for (let i = 0; i < count; i++) {
+                nodes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: (Math.random() - 0.5) * 0.35,
+                    r: Math.random() * 1.4 + 0.8
+                });
+            }
+        }
+
+        function drawNetwork() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < nodes.length; i++) {
+                const a = nodes[i];
+                a.x += a.vx;
+                a.y += a.vy;
+                if (a.x < 0 || a.x > width) a.vx *= -1;
+                if (a.y < 0 || a.y > height) a.vy *= -1;
+
+                // توصيل الجزيئات القريبة بخطوط حمراء خافتة
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const b = nodes[j];
+                    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+                    if (dist < 115) {
+                        const alpha = (1 - dist / 115) * 0.14;
+                        ctx.strokeStyle = `rgba(239, 68, 68, ${alpha})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+                    }
+                }
+
+                // تفاعل مع حركة الماوس أو اللمس
+                const pDist = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+                if (pDist < pointer.radius) {
+                    const pAlpha = (1 - pDist / pointer.radius) * 0.32;
+                    ctx.strokeStyle = `rgba(248, 113, 113, ${pAlpha})`;
+                    ctx.lineWidth = 0.9;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(pointer.x, pointer.y);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.beginPath();
+                ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            requestAnimationFrame(drawNetwork);
+        }
+
+        window.addEventListener('mousemove', (e) => {
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+        });
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                pointer.x = e.touches[0].clientX;
+                pointer.y = e.touches[0].clientY;
+            }
+        }, { passive: true });
+        window.addEventListener('mouseleave', () => {
+            pointer.x = -999;
+            pointer.y = -999;
+        });
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            drawNetwork();
+        });
+
+        /* =========================================================
+         * 2. إضاءة تتبع حركة المؤشر فوق البطاقة (Spotlight)
+         * ========================================================= */
+        const statusCard = document.getElementById('statusCard');
+        function updateSpotlight(clientX, clientY) {
+            const rect = statusCard.getBoundingClientRect();
+            const x = ((clientX - rect.left) / rect.width) * 100;
+            const y = ((clientY - rect.top) / rect.height) * 100;
+            statusCard.style.setProperty('--mouse-x', `${x}%`);
+            statusCard.style.setProperty('--mouse-y', `${y}%`);
+        }
+
+        statusCard.addEventListener('mousemove', (e) => updateSpotlight(e.clientX, e.clientY));
+        statusCard.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                updateSpotlight(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        /* =========================================================
+         * 3. زر تحديث الحالة مع حركة الفحص وإشعار Toast
+         * ========================================================= */
+        const refreshBtn = document.getElementById('refreshBtn');
+        const refreshIcon = document.getElementById('refreshIcon');
+        const refreshText = document.getElementById('refreshText');
+        const toast = document.getElementById('toast');
+        let isRefreshing = false;
+        let toastTimer = null;
+
+        function showToast() {
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        refreshBtn.addEventListener('click', () => {
+            if (isRefreshing) return;
+            isRefreshing = true;
+            refreshIcon.classList.add('animate-spin');
+            refreshText.textContent = 'جاري الفحص...';
+            refreshBtn.classList.add('opacity-80', 'pointer-events-none');
+
+            setTimeout(() => {
+                isRefreshing = false;
+                refreshIcon.classList.remove('animate-spin');
+                refreshText.textContent = 'تحديث الحالة';
+                refreshBtn.classList.remove('opacity-80', 'pointer-events-none');
+                showToast();
+            }, 1300);
+        });
+    </script>
+</body>
+</html>
